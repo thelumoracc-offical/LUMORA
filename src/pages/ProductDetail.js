@@ -1,0 +1,246 @@
+import { useState, useEffect, useMemo } from 'react';
+import { useParams, Link, useNavigate } from 'react-router-dom';
+import { FaStar } from 'react-icons/fa';
+import { HiOutlineMinus, HiOutlinePlus, HiOutlineHeart, HiHeart } from 'react-icons/hi';
+import { useProductsContext } from '../context/ProductsContext';
+import { useCartStock } from '../hooks/useCartStock';
+import { formatPrice } from '../utils/formatPrice';
+import ScrollReveal from '../components/ScrollReveal';
+import RevealText from '../components/Animation/RevealText';
+import StockNotice from '../components/StockNotice';
+import ProductImageCarousel from '../components/ProductImageCarousel';
+import ProductCard from '../components/ProductCard';
+
+function stockLabel(stock, soldOut) {
+  if (soldOut) return { text: 'Sold Out', className: 'bg-red-900/30 text-red-400', dot: 'bg-red-500' };
+  if (stock <= 5) {
+    return {
+      text: `Only ${stock} left in stock — order soon`,
+      className: 'bg-amber-900/30 text-amber-300',
+      dot: 'bg-amber-400',
+    };
+  }
+  return {
+    text: 'In Stock',
+    className: 'bg-green-900/30 text-green-400',
+    dot: 'bg-green-500',
+  };
+}
+
+const ProductDetail = () => {
+  const { slug } = useParams();
+  const { products, getProductBySlug, loading } = useProductsContext();
+  const product = getProductBySlug(slug);
+  const navigate = useNavigate();
+  const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut } = useCartStock();
+  const [quantity, setQuantity] = useState(1);
+  const [stockHint, setStockHint] = useState('');
+
+  const relatedProducts = useMemo(
+    () => products.filter((p) => p.slug !== slug),
+    [products, slug]
+  );
+
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }, [slug]);
+
+  useEffect(() => {
+    if (!product || product.stock <= 0) return;
+    setQuantity((q) => Math.min(q, product.stock));
+  }, [product?.stock, product?.id]);
+
+  if (loading) {
+    return (
+      <div className="pt-32 pb-20 text-center text-lumora-muted">Loading product...</div>
+    );
+  }
+
+  if (!product) {
+    return (
+      <div className="pt-32 pb-20 text-center">
+        <h1 className="heading-md">Product not found</h1>
+        <Link to="/shop" className="btn-primary mt-6 inline-flex">Back to Shop</Link>
+      </div>
+    );
+  }
+
+  const wishlisted = isWishlisted(product.id);
+  const soldOut = isSoldOut(product);
+  const stock = stockLabel(product.stock, soldOut);
+
+  const handleIncreaseQty = () => {
+    if (soldOut) {
+      setStockHint('Sold Out');
+      return;
+    }
+    if (quantity >= product.stock) {
+      setStockHint(`Only ${product.stock} in stock`);
+      return;
+    }
+    setStockHint('');
+    setQuantity((q) => q + 1);
+  };
+
+  const handleDecreaseQty = () => {
+    setStockHint('');
+    setQuantity((q) => Math.max(1, q - 1));
+  };
+
+  const handleBuyNow = () => {
+    if (soldOut) return;
+    addToCart(product, quantity);
+    navigate('/checkout');
+  };
+
+  return (
+    <div className="pt-28 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
+      <div className="max-w-7xl mx-auto px-6 md:px-12">
+        <ScrollReveal>
+          <nav className="text-sm text-lumora-muted mb-8 text-center">
+            <Link to="/" className="hover:text-lumora-gold transition-colors">Home</Link>
+            <span className="mx-2">/</span>
+            <Link to="/shop" className="hover:text-lumora-gold transition-colors">Shop</Link>
+            <span className="mx-2">/</span>
+            <span className="text-lumora-cream">{product.title}</span>
+          </nav>
+        </ScrollReveal>
+
+        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start max-w-5xl mx-auto">
+          <ScrollReveal direction="left">
+            <ProductImageCarousel images={product.images} alt={product.title} intervalMs={5000} />
+          </ScrollReveal>
+
+          <ScrollReveal direction="right">
+            <div className="card-dark p-8 md:p-10 text-center lg:text-left">
+              <div className="flex items-center gap-1 mb-3 justify-center lg:justify-start">
+                {[...Array(5)].map((_, i) => (
+                  <FaStar
+                    key={i}
+                    className={`w-4 h-4 ${i < Math.floor(product.rating) ? 'text-lumora-gold' : 'text-lumora-cream/20'}`}
+                  />
+                ))}
+                <span className="text-sm text-lumora-muted ml-2">
+                  {product.rating} ({product.reviewCount} reviews)
+                </span>
+              </div>
+
+              <h1 className="heading-lg">
+                <RevealText type="words">{product.title}</RevealText>
+              </h1>
+              <p className="font-serif text-3xl text-lumora-gold mt-4">{formatPrice(product.price)}</p>
+
+              {product.shortDescription && (
+                <p className="text-body-dark mt-4 text-sm">{product.shortDescription}</p>
+              )}
+
+              <div className={`mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm mx-auto lg:mx-0 ${stock.className}`}>
+                <span className={`w-2 h-2 rounded-full ${stock.dot}`} />
+                {stock.text}
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center lg:items-start gap-4 mt-8">
+                <span className="text-sm font-medium text-lumora-cream">Quantity</span>
+                <div className="flex items-center gap-4">
+                  <div className="flex items-center gap-3 border border-lumora-cream/15 rounded-full px-2 bg-lumora-dark-surface/50">
+                    <button
+                      type="button"
+                      onClick={handleDecreaseQty}
+                      className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-lumora-cream/10 transition-colors magnetic-btn text-lumora-cream"
+                      data-cursor="interactive"
+                    >
+                      <HiOutlineMinus className="w-4 h-4" />
+                    </button>
+                    <span className="w-8 text-center text-lumora-cream">{quantity}</span>
+                    <button
+                      type="button"
+                      onClick={handleIncreaseQty}
+                      disabled={soldOut || quantity >= product.stock}
+                      className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-lumora-cream/10 transition-colors disabled:opacity-40 magnetic-btn text-lumora-cream"
+                      data-cursor="interactive"
+                    >
+                      <HiOutlinePlus className="w-4 h-4" />
+                    </button>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => toggleWishlist(product.id)}
+                    className="w-12 h-12 rounded-full border border-lumora-cream/15 flex items-center justify-center hover:shadow-glow transition-all magnetic-btn bg-lumora-dark-surface/50"
+                    data-cursor="interactive"
+                  >
+                    {wishlisted ? (
+                      <HiHeart className="w-5 h-5 text-red-400" />
+                    ) : (
+                      <HiOutlineHeart className="w-5 h-5 text-lumora-cream" />
+                    )}
+                  </button>
+                </div>
+              </div>
+              {(stockHint || notice?.id === product.id) && (
+                <StockNotice
+                  notice={
+                    stockHint
+                      ? { message: stockHint, type: stockHint === 'Sold Out' ? 'error' : 'warning' }
+                      : notice
+                  }
+                  className="mt-2"
+                />
+              )}
+
+              <div className="flex flex-col sm:flex-row gap-4 mt-8">
+                <button
+                  type="button"
+                  onClick={() => addToCart(product, quantity)}
+                  className="btn-primary flex-1 magnetic-btn"
+                  disabled={soldOut}
+                  data-cursor="interactive"
+                >
+                  {soldOut ? 'Sold Out' : 'Add to Cart'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleBuyNow}
+                  className="btn-secondary flex-1 magnetic-btn"
+                  disabled={soldOut}
+                  data-cursor="interactive"
+                >
+                  Buy Now
+                </button>
+              </div>
+            </div>
+          </ScrollReveal>
+        </div>
+
+        <ScrollReveal className="mt-16 w-full">
+          <div className="card-dark p-8 md:p-12 lg:p-14 w-full text-left">
+            <h2 className="font-serif text-2xl md:text-3xl text-lumora-cream mb-6">About this product</h2>
+            <p className="text-body-dark text-base md:text-lg leading-relaxed w-full max-w-none">
+              {product.description}
+            </p>
+          </div>
+        </ScrollReveal>
+
+        {relatedProducts.length > 0 && (
+          <ScrollReveal className="mt-20 w-full text-left pl-12 md:pl-20 lg:pl-28">
+            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
+              <div className="text-left">
+                <span className="label-dark">Discover more</span>
+                <h2 className="heading-md mt-2">You may also like</h2>
+              </div>
+              <Link to="/shop" className="text-sm text-lumora-gold hover:underline whitespace-nowrap self-start sm:self-auto">
+                View all
+              </Link>
+            </div>
+            <div className="grid sm:grid-cols-2 gap-6 max-w-md">
+              {relatedProducts.map((p, i) => (
+                <ProductCard key={p.id} product={p} index={i} dark />
+              ))}
+            </div>
+          </ScrollReveal>
+        )}
+      </div>
+    </div>
+  );
+};
+
+export default ProductDetail;

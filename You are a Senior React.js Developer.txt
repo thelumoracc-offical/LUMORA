@@ -1,0 +1,480 @@
+You are a Senior React.js Developer, UI/UX Designer, Animation Specialist, and E-commerce Frontend Architect.
+
+Create a complete premium frontend-only e-commerce website for a luxury handcrafted wooden lamp brand called LUMORA.
+
+Brand Identity
+
+LUMORA specializes in aesthetic handcrafted wooden lamps.
+
+The brand feeling should be:
+
+Premium
+Warm
+Minimal
+Scandinavian
+Modern Luxury
+Nature Inspired
+Soft Lighting
+Elegant Craftsmanship
+
+The logo is already designed and should be used throughout the website.
+
+The logo contains:
+
+A minimal lamp/flame shape
+Brown wooden tone
+Luxury typography
+Beige background
+
+Design the entire website around this identity.
+
+TECH STACK
+
+Use:
+
+React.js (Create React App)
+React Router
+Framer Motion
+GSAP
+Three.js
+React Three Fiber
+Tailwind CSS
+React Icons
+Context API for Cart
+
+DO NOT USE:
+
+Vite
+Bootstrap
+Material UI
+
+Structure code professionally for future scalability.
+
+COLOR PALETTE
+
+Primary Background:
+#F7F3EC
+
+Secondary Background:
+#EEE6D8
+
+Wood Brown:
+#8B5E3C
+
+Dark Wood:
+#5D3A23
+
+Light Wood:
+#B98A63
+
+Accent Gold:
+#D4B483
+
+Text Dark:
+#2E2A26
+
+Pure White:
+#FFFFFF
+
+Use subtle gradients.
+
+No bright colors.
+
+Everything should feel warm and premium.
+
+DESIGN STYLE
+
+The website should look like:
+
+Apple-level premium
+Tesla clean design
+Scandinavian furniture websites
+Luxury home decor brands
+
+Requirements:
+
+Smooth animations
+Glassmorphism where appropriate
+Soft shadows
+Rounded corners
+Floating effects
+Scroll-triggered animations
+Premium transitions
+
+Every section should feel alive.
+
+WEBSITE PAGES
+1. Home Page
+
+Create a luxury landing page.
+
+Hero Section
+
+Full-screen hero.
+
+Include:
+
+Logo
+Navigation
+Premium headline
+
+Example:
+
+"Illuminate Your Space Naturally"
+
+Subheading:
+
+"Handcrafted wooden lamps designed to bring warmth, elegance, and timeless beauty into your home."
+
+Buttons:
+
+Shop Collection
+Explore Craftsmanship
+Hero Effects
+
+Add:
+
+Floating particles
+Soft light glow
+Smooth parallax
+Animated lamp glow
+
+Use Three.js to render:
+
+A rotating 3D wooden lamp model placeholder.
+
+The lamp should slowly rotate automatically.
+
+Mouse movement should slightly affect the model.
+
+2. About Brand Section
+
+Explain:
+
+Handcrafted products
+Sustainable wood
+Premium materials
+Modern craftsmanship
+
+Add:
+
+Scroll reveal animations
+Image placeholders
+Luxury cards
+3. Featured Products
+
+Currently only 2 products.
+
+Create product cards.
+
+Product 1:
+
+Lumora Aura Lamp
+
+Price:
+Rs. 4,999
+
+Description:
+Handcrafted walnut wooden lamp with warm ambient lighting.
+
+Product 2:
+
+Lumora Nordic Lamp
+
+Price:
+Rs. 5,999
+
+Description:
+Modern Scandinavian-inspired wooden lamp.
+
+Card Features:
+
+Hover lift effect
+Glow effect
+Quick View
+Add to Cart
+Favorite Button
+4. Why Choose Lumora
+
+Create premium icon cards.
+
+Features:
+
+Handmade
+Sustainable Materials
+Elegant Design
+Energy Efficient
+Premium Quality
+Fast Delivery
+
+Animated on scroll.
+
+5. Testimonials
+
+Luxury slider.
+
+Customer cards.
+
+Include:
+
+Profile image placeholder
+Name
+Rating
+Review
+
+Use smooth autoplay carousel.
+
+6. Newsletter Section
+
+Beautiful CTA section.
+
+Text:
+
+"Join the Lumora Family"
+
+Input:
+Email
+
+Button:
+Subscribe
+
+Animated background.
+
+7. Footer
+
+Include:
+
+Logo
+Quick Links
+Social Icons
+Contact Information
+Copyright
+SHOP PAGE
+
+Create dedicated Shop page.
+
+Features:
+
+Product Grid
+Search
+Category Filter
+Price Filter
+Sort By
+Quick View Modal
+
+Even though only 2 products exist, structure should support unlimited products later.
+
+PRODUCT DETAILS PAGE
+
+Clicking a product should open a dedicated page.
+
+Include:
+
+Gallery
+Large image
+Multiple thumbnails
+Zoom effect
+Product Information
+Title
+Description
+Price
+Stock status
+Quantity selector
+
+Buttons:
+
+Add to Cart
+Buy Now
+Tabs
+Description
+Specifications
+Reviews
+CART SYSTEM
+
+Implement complete frontend cart.
+
+Features:
+
+Add to Cart
+Remove Item
+Update Quantity
+Total Calculation
+Cart Drawer
+Cart Page
+
+Cart icon in navbar.
+
+Display item count.
+
+Persist cart using Local Storage.
+
+CHECKOUT PAGE
+
+Create complete checkout UI.
+
+Collect:
+
+Customer Information
+
+Full Name
+Email
+Phone Number
+
+Shipping Information
+
+Address
+City
+Province
+Postal Code
+
+Order Summary
+
+Products
+Quantity
+Subtotal
+Delivery Charges
+Grand Total
+
+Payment Options UI:
+
+Cash on Delivery
+Bank Transfer
+
+Store data in local storage for now.
+
+No backend.
+
+NAVIGATION
+
+Sticky Navbar.
+
+Transparent initially.
+
+Changes on scroll.
+
+Menu:
+
+Home
+Shop
+About
+Cart
+Contact
+
+Mobile:
+
+Premium animated hamburger menu.
+
+CONTACT PAGE
+
+Include:
+
+Contact Form
+Google Map Placeholder
+Email
+Phone
+Social Media
+
+Add beautiful animations.
+
+ADVANCED ANIMATIONS
+
+Implement:
+
+Framer Motion
+Fade Up
+Slide In
+Stagger Animations
+Scroll Reveal
+GSAP
+Hero Animations
+Text Reveals
+Product Entrance
+Three.js
+
+Create:
+
+Floating wooden lamp
+Warm light glow
+Interactive mouse movement
+MICRO INTERACTIONS
+
+Buttons should:
+
+Scale on hover
+Glow subtly
+Animate smoothly
+
+Cards should:
+
+Lift
+Tilt slightly
+Cast realistic shadows
+
+Images should:
+
+Zoom on hover
+PERFORMANCE
+
+Use:
+
+Lazy Loading
+Code Splitting
+Optimized Components
+
+Maintain premium feel without sacrificing performance.
+
+PROJECT STRUCTURE
+
+Create professional folder structure:
+
+src/
+components/
+pages/
+layouts/
+hooks/
+context/
+data/
+assets/
+animations/
+three/
+utils/
+
+DUMMY DATA
+
+Create centralized product data file.
+
+Include:
+
+id
+title
+price
+description
+category
+images
+rating
+reviews
+
+Structure it so adding future products is easy.
+
+FUTURE READY
+
+Design architecture so future integration becomes easy for:
+
+Stripe
+Easypaisa
+JazzCash
+Inventory Management
+Admin Dashboard
+Backend API
+Authentication
+Wishlist
+Product Reviews
+FINAL GOAL
+
+Build a stunning, luxury, modern, animated, premium e-commerce frontend that feels like a high-end furniture and decor brand website.
+
+The user should instantly feel:
+
+Luxury + Warmth + Craftsmanship + Modern Design
+
+The final result should look production-ready and significantly better than a typical Shopify template.

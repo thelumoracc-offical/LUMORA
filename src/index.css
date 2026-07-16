@@ -1,0 +1,376 @@
+@import url('https://fonts.googleapis.com/css2?family=Great+Vibes&family=Inter:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap');
+@import 'lenis/dist/lenis.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: auto;
+  }
+
+  html.lenis, html.lenis body {
+    height: auto;
+  }
+
+  .lenis.lenis-smooth {
+    scroll-behavior: auto !important;
+  }
+
+  body {
+    @apply text-lumora-cream/90 font-sans antialiased;
+    background: transparent;
+    overflow-x: hidden;
+  }
+
+  p {
+    @apply text-justify;
+  }
+
+  body.cursor-premium,
+  body.cursor-premium a,
+  body.cursor-premium button {
+    cursor: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+
+  ::selection {
+    @apply bg-lumora-gold/30 text-lumora-dark-wood;
+  }
+}
+
+@layer components {
+  .glass {
+    @apply bg-lumora-dark-card/80 backdrop-blur-xl border border-lumora-cream/10 shadow-hero;
+  }
+
+  .glass-dark {
+    @apply bg-lumora-dark-card/80 backdrop-blur-xl border border-lumora-cream/10 shadow-hero;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 h-10 px-6 text-sm rounded-full
+    bg-lumora-wood text-lumora-cream font-medium tracking-wide whitespace-nowrap;
+    transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    @apply bg-lumora-dark-wood shadow-glow;
+  }
+
+  .btn-primary:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 h-10 px-6 text-sm rounded-full
+    border border-lumora-cream/25 text-lumora-cream font-medium tracking-wide whitespace-nowrap
+    bg-transparent;
+    transition: background-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.4s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .btn-secondary:hover:not(:disabled) {
+    @apply bg-lumora-cream/5 border-lumora-gold/40 shadow-hero;
+  }
+
+  .btn-secondary:disabled {
+    @apply opacity-50 cursor-not-allowed;
+  }
+
+  .btn-sm {
+    @apply h-9 px-5 text-xs;
+  }
+
+  .btn-hero-primary {
+    @apply btn-primary;
+  }
+
+  .btn-hero-ghost {
+    @apply btn-secondary;
+  }
+
+  .input-field {
+    @apply w-full px-4 py-3.5 rounded-xl border border-lumora-cream/15 bg-lumora-dark-card/80
+    text-lumora-cream placeholder:text-lumora-muted
+    focus:outline-none focus:border-lumora-gold/50 text-sm;
+    transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .input-field:focus {
+    box-shadow: 0 0 0 1px rgba(212, 180, 131, 0.15);
+  }
+
+  .input-field-round {
+    @apply input-field rounded-full;
+  }
+
+  select.input-field-round {
+    @apply appearance-none cursor-pointer;
+  }
+
+  .section-padding {
+    @apply px-6 md:px-12 lg:px-20 py-20 md:py-28;
+  }
+
+  .heading-xl {
+    @apply font-serif text-4xl md:text-5xl lg:text-6xl font-medium leading-tight tracking-tight text-lumora-cream;
+  }
+
+  .heading-lg {
+    @apply font-serif text-3xl md:text-4xl font-medium leading-tight text-lumora-cream;
+  }
+
+  .heading-md {
+    @apply font-serif text-2xl md:text-3xl font-medium text-lumora-cream;
+  }
+
+  .text-body {
+    @apply text-lumora-muted leading-relaxed text-justify;
+  }
+
+  .card-premium {
+    @apply rounded-3xl bg-lumora-dark-card/80 backdrop-blur-md border border-lumora-cream/10
+    shadow-hero;
+    transform-style: preserve-3d;
+    transition: box-shadow 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .card-dark {
+    @apply rounded-3xl bg-lumora-dark-card/80 backdrop-blur-md border border-lumora-cream/10
+    shadow-hero;
+    transform-style: preserve-3d;
+  }
+
+  .section-glass {
+    @apply bg-lumora-dark-card/30 backdrop-blur-sm;
+  }
+
+  .section-dark {
+    @apply bg-transparent;
+  }
+
+  .text-body-dark {
+    @apply text-lumora-muted leading-relaxed text-justify;
+  }
+
+  .label-dark {
+    @apply text-[11px] tracking-[0.3em] uppercase text-lumora-gold/80 font-medium;
+  }
+
+  .heading-dark {
+    @apply font-serif text-3xl md:text-4xl font-medium leading-tight text-lumora-cream;
+  }
+
+  .preserve-3d {
+    transform-style: preserve-3d;
+    perspective: 1000px;
+  }
+
+  .depth-image {
+    @apply will-change-transform;
+    transition: transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .depth-image:hover {
+    transform: scale(1.03) translateZ(10px);
+  }
+
+  /* LUMORA wordmark — text + ornament (replaces logo PNG) */
+  .lumora-brand {
+    --lb-title: 1.75rem;
+    --lb-tagline: 0.4375rem;
+    --lb-tracking: 0.34em;
+    --lb-px: 0.875rem;
+    --lb-py: 0.5rem;
+    --lb-gap: 0.3rem;
+    --lb-divider: 6.5rem;
+    --lb-gem: 5px;
+  }
+
+  .lumora-brand--header {
+    --lb-title: 1.125rem;
+    --lb-tagline: 0.3125rem;
+    --lb-tracking: 0.28em;
+    --lb-gap: 0.18rem;
+    --lb-divider: 3.75rem;
+    --lb-gem: 3px;
+  }
+
+  @media (min-width: 640px) {
+    .lumora-brand--header {
+      --lb-title: 1.2rem;
+      --lb-tagline: 0.328125rem;
+      --lb-divider: 4rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .lumora-brand--header {
+      --lb-title: 1.25rem;
+      --lb-tagline: 0.34375rem;
+      --lb-divider: 4.25rem;
+    }
+  }
+
+  .lumora-brand--md {
+    --lb-title: 2rem;
+    --lb-tagline: 0.46875rem;
+    --lb-px: 1rem;
+    --lb-py: 0.5625rem;
+    --lb-divider: 7.5rem;
+  }
+
+  .lumora-brand--lg {
+    --lb-title: 2.35rem;
+    --lb-tagline: 0.5rem;
+    --lb-px: 1.125rem;
+    --lb-py: 0.625rem;
+    --lb-divider: 8.5rem;
+    --lb-gem: 6px;
+  }
+
+  .lumora-brand--hero {
+    --lb-title: 3.25rem;
+    --lb-tagline: 0.5625rem;
+    --lb-tracking: 0.38em;
+    --lb-px: 1.75rem;
+    --lb-py: 1.125rem;
+    --lb-gap: 0.45rem;
+    --lb-divider: 11rem;
+    --lb-gem: 7px;
+  }
+
+  @media (min-width: 640px) {
+    .lumora-brand--hero {
+      --lb-title: 4rem;
+      --lb-tagline: 0.625rem;
+      --lb-px: 2.25rem;
+      --lb-py: 1.375rem;
+      --lb-divider: 13rem;
+    }
+  }
+
+  @media (min-width: 768px) {
+    .lumora-brand--hero {
+      --lb-title: 4.75rem;
+      --lb-tagline: 0.6875rem;
+      --lb-px: 2.75rem;
+      --lb-py: 1.625rem;
+      --lb-divider: 15rem;
+      --lb-gem: 8px;
+    }
+  }
+
+  .lumora-brand__panel {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--lb-gap);
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+  }
+
+  .lumora-brand__title {
+    display: block;
+    font-family: 'Playfair Display', Georgia, serif;
+    font-size: var(--lb-title);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: 0.14em;
+    padding-left: 0.14em;
+    background: linear-gradient(
+      180deg,
+      #f5e8cc 0%,
+      #e8c992 22%,
+      #d4b483 48%,
+      #c4a066 72%,
+      #a88850 100%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65));
+  }
+
+  .lumora-brand__tagline {
+    display: block;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: var(--lb-tagline);
+    font-weight: 400;
+    line-height: 1.2;
+    letter-spacing: var(--lb-tracking);
+    color: #c9b08a;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .lumora-brand__divider {
+    display: flex;
+    align-items: center;
+    width: var(--lb-divider);
+    max-width: 100%;
+    margin-top: calc(var(--lb-gap) * 0.35);
+  }
+
+  .lumora-brand__divider-line {
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      transparent 0%,
+      rgba(196, 165, 116, 0.35) 18%,
+      #c4a574 50%,
+      rgba(196, 165, 116, 0.35) 82%,
+      transparent 100%
+    );
+  }
+
+  .lumora-brand__divider-gem {
+    flex-shrink: 0;
+    width: var(--lb-gem);
+    height: var(--lb-gem);
+    margin: 0 3px;
+    background: linear-gradient(135deg, #e8c992 0%, #c4a574 100%);
+    transform: rotate(45deg);
+    box-shadow: 0 0 6px rgba(212, 180, 131, 0.35);
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .site-float {
+    animation: siteFloat 12s ease-in-out infinite;
+  }
+}
+
+@keyframes siteFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-3px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-float {
+    animation: none;
+  }
+}
