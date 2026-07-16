@@ -5,13 +5,14 @@ import { useProductsContext } from '../context/ProductsContext';
 /** Live stock map + cart helpers that enforce inventory limits immediately. */
 export function useCartStock() {
   const cart = useCart();
+  const { syncCartStock } = cart;
   const { products, getProductById } = useProductsContext();
 
   useEffect(() => {
     if (!products.length) return;
     const stockMap = Object.fromEntries(products.map((p) => [p.id, p.stock]));
-    cart.syncCartStock(stockMap);
-  }, [products, cart.syncCartStock]);
+    syncCartStock(stockMap);
+  }, [products, syncCartStock]);
 
   const getStock = useCallback(
     (productId) => getProductById(productId)?.stock ?? cart.items.find((i) => i.id === productId)?.maxStock ?? 0,

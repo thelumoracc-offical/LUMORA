@@ -31,6 +31,8 @@ const ProductDetail = () => {
   const { slug } = useParams();
   const { products, getProductBySlug, loading } = useProductsContext();
   const product = getProductBySlug(slug);
+  const productId = product?.id;
+  const productStock = product?.stock ?? 0;
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut } = useCartStock();
   const [quantity, setQuantity] = useState(1);
@@ -46,9 +48,9 @@ const ProductDetail = () => {
   }, [slug]);
 
   useEffect(() => {
-    if (!product || product.stock <= 0) return;
-    setQuantity((q) => Math.min(q, product.stock));
-  }, [product?.stock, product?.id]);
+    if (!productId || productStock <= 0) return;
+    setQuantity((q) => Math.min(q, productStock));
+  }, [productId, productStock]);
 
   if (loading) {
     return (
