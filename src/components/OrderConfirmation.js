@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import SmartLink from './SmartLink';
 import { motion } from 'framer-motion';
 import { HiOutlineCheck, HiOutlineX, HiOutlineTruck, HiOutlineClock } from 'react-icons/hi';
 import { formatPrice } from '../utils/formatPrice';
@@ -9,20 +9,7 @@ import {
   buildWhatsAppUrl,
   openWhatsApp,
 } from '../utils/whatsapp';
-
-/* ─────────────────────────────────────────────
-   Helpers
-   ───────────────────────────────────────────── */
-
-/** True when the order was placed with an online payment method. */
-function isOnlineOrder(order) {
-  return (
-    order.paymentMethod === 'Online Payment' ||
-    order.paymentType === 'NayaPay' ||
-    order.paymentType === 'JazzCash' ||
-    order.isOnlinePayment === true
-  );
-}
+import { isOnlinePaymentOrder } from '../data/paymentConfig';
 
 /**
  * Resolve live status from API — never downgrade unverified online orders to Pending.
@@ -32,11 +19,7 @@ function isOnlineOrder(order) {
 function resolveLiveOrderStatus(data, online) {
   if (!data?.status) return null;
 
-  const isOnline =
-    online ||
-    data.paymentMethod === 'Online Payment' ||
-    data.paymentType === 'NayaPay' ||
-    data.paymentType === 'JazzCash';
+  const isOnline = online || isOnlinePaymentOrder(data);
 
   if (isOnline) {
     if (data.paymentStatus === 'Pending Verification') return 'Pending Verification';
@@ -172,7 +155,7 @@ function StatusPill({ label }) {
    Component
    ───────────────────────────────────────────── */
 export default function OrderConfirmation({ order }) {
-  const online = isOnlineOrder(order);
+  const online = isOnlinePaymentOrder(order);
 
   /**
    * Initial status is derived purely from the snapshot — no API call needed.
@@ -200,7 +183,7 @@ export default function OrderConfirmation({ order }) {
         })
         .catch(() => {});
     };
-    const id = setInterval(sync, 15000);
+    const id = setInterval(sync, 45000);
     return () => { active = false; clearInterval(id); };
   }, [order.orderId, online]);
 
@@ -324,7 +307,7 @@ export default function OrderConfirmation({ order }) {
           <div className="flex justify-between text-lumora-muted">
             <span>Delivery</span>
             <span className="text-lumora-cream">
-              {order.delivery === 0 ? 'Free' : formatPrice(order.delivery)}
+              {formatPrice(order.delivery)}
             </span>
           </div>
           <div className="flex justify-between font-serif text-lg pt-2">
@@ -347,12 +330,12 @@ export default function OrderConfirmation({ order }) {
 
       {/* ── CTA ── */}
       <div className="mt-8">
-        <Link
+        <SmartLink
           to="/shop"
           className="btn-primary w-full text-center magnetic-btn inline-flex justify-center"
         >
           Continue Shopping
-        </Link>
+        </SmartLink>
       </div>
     </motion.div>
   );

@@ -12,10 +12,13 @@ const socialIcons = {
   Facebook: FaFacebookF,
 };
 
-const quickLinks = [
+const leftQuickLinks = [
   { to: '/', label: 'Home' },
-  { to: '/about', label: 'About Us' },
   { to: '/shop', label: 'Shop' },
+];
+
+const rightQuickLinks = [
+  { to: '/about', label: 'About Us' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -62,22 +65,29 @@ const Footer = () => {
               <h4 className="font-serif text-base md:text-lg text-lumora-gold mb-5 tracking-wide">
                 Quick Links
               </h4>
-              <div className="inline-grid grid-cols-2 gap-x-10 gap-y-4 mx-auto md:mx-0">
-                {quickLinks.map((link) => (
-                  <SmartLink
-                    key={link.to}
-                    to={link.to}
-                    className="text-sm text-lumora-muted hover:text-lumora-gold transition-colors whitespace-nowrap text-center md:text-left"
-                  >
-                    {link.label}
-                  </SmartLink>
-                ))}
-                <SmartLink
-                  to="/cart"
-                  className="col-span-2 justify-self-center text-sm text-lumora-muted hover:text-lumora-gold transition-colors"
-                >
-                  Cart
-                </SmartLink>
+              <div className="flex gap-x-10 gap-y-4 mx-auto md:mx-0">
+                <div className="flex flex-col gap-4 items-center md:items-start">
+                  {leftQuickLinks.map((link) => (
+                    <SmartLink
+                      key={link.to}
+                      to={link.to}
+                      className="text-sm text-lumora-muted hover:text-lumora-gold transition-colors whitespace-nowrap text-center md:text-left"
+                    >
+                      {link.label}
+                    </SmartLink>
+                  ))}
+                </div>
+                <div className="flex flex-col gap-4 items-center md:items-start">
+                  {rightQuickLinks.map((link) => (
+                    <SmartLink
+                      key={link.to}
+                      to={link.to}
+                      className="text-sm text-lumora-muted hover:text-lumora-gold transition-colors whitespace-nowrap text-center md:text-left"
+                    >
+                      {link.label}
+                    </SmartLink>
+                  ))}
+                </div>
               </div>
             </div>
 

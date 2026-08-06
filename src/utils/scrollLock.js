@@ -7,11 +7,23 @@ export const setLenisInstance = (instance) => {
 };
 
 export const scrollToTop = (immediate = true) => {
+  const behavior = immediate ? 'auto' : 'smooth';
+
   if (lenisInstance) {
     lenisInstance.scrollTo(0, { immediate });
-  } else {
-    window.scrollTo({ top: 0, left: 0, behavior: immediate ? 'auto' : 'smooth' });
   }
+
+  window.scrollTo({ top: 0, left: 0, behavior });
+  document.documentElement.scrollTop = 0;
+  document.body.scrollTop = 0;
+};
+
+/** Run scroll reset across frames to beat mobile menu close + browser restoration. */
+export const flushScrollToTop = () => {
+  scrollToTop(true);
+  requestAnimationFrame(() => scrollToTop(true));
+  setTimeout(() => scrollToTop(true), 0);
+  setTimeout(() => scrollToTop(true), 100);
 };
 
 export const lockScroll = () => {

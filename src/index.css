@@ -28,10 +28,23 @@
     @apply text-justify;
   }
 
-  body.cursor-premium,
-  body.cursor-premium a,
-  body.cursor-premium button {
-    cursor: none;
+  a,
+  button,
+  [role='button'],
+  label[for],
+  select,
+  summary {
+    cursor: pointer;
+  }
+
+  input,
+  textarea {
+    cursor: text;
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -90,6 +103,25 @@
 
   .btn-secondary:disabled {
     @apply opacity-50 cursor-not-allowed;
+  }
+
+  @media (max-width: 767px) {
+    .btn-primary,
+    .btn-secondary {
+      width: 17.5rem;
+      max-width: 100%;
+      justify-content: center;
+      flex: none !important;
+    }
+
+    .btn-sm.btn-primary,
+    .btn-sm.btn-secondary {
+      @apply h-10 px-6 text-sm;
+    }
+
+    .btn-row-mobile {
+      @apply flex flex-col items-center gap-3;
+    }
   }
 
   .btn-sm {

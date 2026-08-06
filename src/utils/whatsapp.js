@@ -1,4 +1,4 @@
-import { WHATSAPP_NUMBER_INTL } from '../data/paymentConfig';
+import { WHATSAPP_NUMBER_INTL, BANK_ACCOUNT, ONLINE_PAYMENT_TYPE } from '../data/paymentConfig';
 
 /**
  * Returns a zero-padded plain order number string, e.g. "000042"
@@ -8,13 +8,11 @@ export function formatOrderNumber(orderId) {
 }
 
 /**
- * Builds the pre-filled WhatsApp message customers send after online payment.
- * Dynamically includes the selected payment method (NayaPay / JazzCash).
+ * Builds the pre-filled WhatsApp message customers send after bank transfer.
  */
 export function buildPaymentWhatsAppMessage({ orderId, customer, paymentType, total }) {
   const lines = [
-    'Assalam-o-Alaikum.',
-    '',
+    'Hi,',
     'I have placed an order on LUMORA.',
     '',
     'Order ID:',
@@ -27,16 +25,17 @@ export function buildPaymentWhatsAppMessage({ orderId, customer, paymentType, to
     customer.phone,
     '',
     'Payment Method:',
-    paymentType,
+    paymentType || ONLINE_PAYMENT_TYPE,
+    '',
+    'Bank:',
+    BANK_ACCOUNT.bankName,
     '',
     'Amount:',
     `PKR ${Number(total).toLocaleString('en-PK')}`,
     '',
-    'I have completed the payment.',
+    'I have completed the bank transfer.',
     '',
     'The payment screenshot is attached.',
-    '',
-    'Kindly verify my payment.',
     '',
     'Thank you.',
   ];

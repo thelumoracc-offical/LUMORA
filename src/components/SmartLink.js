@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { scrollToTop } from '../utils/scrollLock';
+import { flushScrollToTop } from '../utils/scrollLock';
 
 const normalizePath = (path) => {
   if (!path) return '/';
@@ -17,9 +17,9 @@ export const useSmartNavClick = (to, onNavigate) => {
   return (event) => {
     if (isSameRoute(location.pathname, to)) {
       event.preventDefault();
-      scrollToTop(true);
     }
     onNavigate?.(event);
+    flushScrollToTop();
   };
 };
 

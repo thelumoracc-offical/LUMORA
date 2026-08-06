@@ -1,19 +1,15 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import SmartLink from '../components/SmartLink';
 import { useCartStock } from '../hooks/useCartStock';
 import { formatPrice, calculateSubtotal, calculateDelivery } from '../utils/formatPrice';
 import { submitOrder } from '../services/api';
 import ScrollReveal from '../components/ScrollReveal';
 import StockNotice from '../components/StockNotice';
 import OrderConfirmation from '../components/OrderConfirmation';
-import CopyNumberButton from '../components/CopyNumberButton';
+import BankTransferDetails from '../components/BankTransferDetails';
 import { scrollToTop } from '../utils/scrollLock';
 import { PROVINCES, CITIES_BY_PROVINCE } from '../data/pakistanLocations';
-import {
-  PAYMENT_ACCOUNTS,
-  PAYMENT_OPTIONS,
-  ONLINE_PAYMENT_TYPES,
-} from '../data/paymentConfig';
+import { PAYMENT_OPTIONS } from '../data/paymentConfig';
 import {
   buildPaymentWhatsAppMessage,
   openWhatsApp,
@@ -31,7 +27,6 @@ const PAYMENT_CONFIRMATION_TEXT =
 const Checkout = () => {
   const { items, clearCart, notice, getStock } = useCartStock();
   const [paymentCategory, setPaymentCategory] = useState('cod');
-  const [onlinePaymentType, setOnlinePaymentType] = useState('');
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [orderSnapshot, setOrderSnapshot] = useState(null);
@@ -50,7 +45,7 @@ const Checkout = () => {
   });
 
   const subtotal = calculateSubtotal(items);
-  const delivery = calculateDelivery(subtotal);
+  const delivery = calculateDelivery();
   const total = subtotal + delivery;
   const cityOptions = form.province ? CITIES_BY_PROVINCE[form.province] || [] : [];
   const isOnline = paymentCategory === 'online';
@@ -84,7 +79,6 @@ const Checkout = () => {
     setPaymentErrors({});
     setSubmitError('');
     if (category === 'cod') {
-      setOnlinePaymentType('');
       setPaymentConfirmed(false);
     }
   };
@@ -100,9 +94,8 @@ const Checkout = () => {
 
   const validatePayment = () => {
     const errors = {};
-    if (isOnline) {
-      if (!onlinePaymentType) errors.onlinePaymentType = 'Please select NayaPay or JazzCash';
-      if (!paymentConfirmed) errors.paymentConfirmed = 'Please confirm your payment to continue';
+    if (isOnline && !paymentConfirmed) {
+      errors.paymentConfirmed = 'Please confirm your payment to continue';
     }
     return errors;
   };
@@ -130,17 +123,16 @@ const Checkout = () => {
       return;
     }
 
-    const codOption = PAYMENT_OPTIONS.cod;
     const paymentPayload = isOnline
       ? {
           paymentMethod: PAYMENT_OPTIONS.online.paymentMethod,
-          paymentType: onlinePaymentType,
-          paymentStatus: 'Pending Verification',
+          paymentType: PAYMENT_OPTIONS.online.paymentType,
+          paymentStatus: PAYMENT_OPTIONS.online.paymentStatus,
         }
       : {
-          paymentMethod: codOption.paymentMethod,
-          paymentType: codOption.paymentType,
-          paymentStatus: codOption.paymentStatus,
+          paymentMethod: PAYMENT_OPTIONS.cod.paymentMethod,
+          paymentType: PAYMENT_OPTIONS.cod.paymentType,
+          paymentStatus: PAYMENT_OPTIONS.cod.paymentStatus,
         };
 
     setSubmitting(true);
@@ -179,7 +171,7 @@ const Checkout = () => {
         const message = buildPaymentWhatsAppMessage({
           orderId: result.orderId,
           customer: form,
-          paymentType: onlinePaymentType,
+          paymentType: PAYMENT_OPTIONS.online.paymentType,
           total,
         });
         openWhatsApp(message, { preOpenedWindow: whatsAppWindow });
@@ -199,7 +191,7 @@ const Checkout = () => {
     return (
       <div className="pt-32 pb-20 text-center">
         <h1 className="heading-md">Your cart is empty</h1>
-        <Link to="/shop" className="btn-primary mt-6 inline-flex">Continue Shopping</Link>
+        <SmartLink to="/shop" className="btn-primary mt-6 inline-flex">Continue Shopping</SmartLink>
       </div>
     );
   }
@@ -381,99 +373,18 @@ const Checkout = () => {
                 </div>
 
                 {isOnline && (
-                  <div className="mt-8 space-y-8 animate-in fade-in duration-500">
-                    <div>
-                      <h3 className="font-serif text-lg text-lumora-cream mb-2">
-                        Pay Using NayaPay or JazzCash
-                      </h3>
-                      <p className="text-sm text-lumora-muted mb-6">
-                        Transfer the <span className="text-lumora-gold font-medium">exact order amount</span>{' '}
-                        ({formatPrice(total)}) to one of the following accounts.
-                      </p>
-
-                      <div className="grid sm:grid-cols-2 gap-4">
-                        {ONLINE_PAYMENT_TYPES.map(({ id, label, accountKey }) => {
-                          const account = PAYMENT_ACCOUNTS[accountKey];
-                          return (
-                            <div
-                              key={id}
-                              className="p-5 rounded-xl border border-lumora-cream/10 bg-lumora-dark/40"
-                            >
-                              <p className="text-xs uppercase tracking-wider text-lumora-gold mb-3">{label}</p>
-                              <p className="text-sm text-lumora-muted">Account Name</p>
-                              <p className="text-lumora-cream font-medium mb-3">{account.accountName}</p>
-                              <p className="text-sm text-lumora-muted">Number</p>
-                              <p className="text-lumora-cream font-mono text-lg mb-4">{account.displayNumber}</p>
-                              <CopyNumberButton value={account.number} />
-                            </div>
-                          );
-                        })}
-                      </div>
-                    </div>
-
-                    <div>
-                      <h3 className="font-serif text-lg text-lumora-cream mb-4">Select Payment Type</h3>
-                      <div className="flex flex-wrap gap-3">
-                        {ONLINE_PAYMENT_TYPES.map(({ id, label }) => (
-                          <label
-                            key={id}
-                            className={`px-5 py-3 rounded-xl border cursor-pointer transition-all text-sm font-medium ${
-                              onlinePaymentType === id
-                                ? 'border-lumora-gold/50 bg-lumora-gold/10 text-lumora-gold'
-                                : 'border-lumora-cream/15 text-lumora-muted hover:border-lumora-gold/30'
-                            }`}
-                          >
-                            <input
-                              type="radio"
-                              name="onlinePaymentType"
-                              value={id}
-                              checked={onlinePaymentType === id}
-                              onChange={() => {
-                                setOnlinePaymentType(id);
-                                setPaymentErrors((prev) => ({ ...prev, onlinePaymentType: '' }));
-                              }}
-                              className="sr-only"
-                            />
-                            {label}
-                          </label>
-                        ))}
-                      </div>
-                      {paymentErrors.onlinePaymentType && (
-                        <p className="text-red-400 text-xs mt-2">{paymentErrors.onlinePaymentType}</p>
-                      )}
-                    </div>
-
-                    <div className="p-5 rounded-xl border border-amber-500/25 bg-amber-500/5">
-                      <p className="text-sm text-lumora-cream leading-relaxed">
-                        <span className="font-semibold text-amber-300">Important:</span>{' '}
-                        After completing your payment, you must send your payment screenshot on WhatsApp for
-                        verification. Your order will remain under{' '}
-                        <span className="text-amber-300 font-medium">Pending Verification</span> until our team
-                        confirms your payment. If you have already paid but forgot to send the screenshot, simply
-                        message us on WhatsApp with your Order Number and payment screenshot.
-                      </p>
-                    </div>
-
-                    <label className="flex items-start gap-3 cursor-pointer group">
-                      <input
-                        type="checkbox"
-                        checked={paymentConfirmed}
-                        onChange={(e) => {
-                          setPaymentConfirmed(e.target.checked);
-                          if (e.target.checked) {
-                            setPaymentErrors((prev) => ({ ...prev, paymentConfirmed: '' }));
-                          }
-                        }}
-                        className="mt-1 accent-lumora-gold shrink-0"
-                      />
-                      <span className="text-sm text-lumora-muted group-hover:text-lumora-cream/80 transition-colors leading-relaxed">
-                        <span className="font-semibold text-lumora-cream">{PAYMENT_CONFIRMATION_TEXT}</span>
-                      </span>
-                    </label>
-                    {paymentErrors.paymentConfirmed && (
-                      <p className="text-red-400 text-xs mt-1">{paymentErrors.paymentConfirmed}</p>
-                    )}
-                  </div>
+                  <BankTransferDetails
+                    total={total}
+                    paymentConfirmed={paymentConfirmed}
+                    onConfirmChange={(e) => {
+                      setPaymentConfirmed(e.target.checked);
+                      if (e.target.checked) {
+                        setPaymentErrors((prev) => ({ ...prev, paymentConfirmed: '' }));
+                      }
+                    }}
+                    confirmError={paymentErrors.paymentConfirmed}
+                    confirmText={PAYMENT_CONFIRMATION_TEXT}
+                  />
                 )}
               </div>
             </ScrollReveal>
@@ -510,7 +421,7 @@ const Checkout = () => {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-lumora-muted">Delivery</span>
-                  <span className="text-lumora-cream">{delivery === 0 ? 'Free' : formatPrice(delivery)}</span>
+                  <span className="text-lumora-cream">{formatPrice(delivery)}</span>
                 </div>
                 <div className="flex justify-between font-serif text-xl pt-3 border-t border-lumora-cream/10">
                   <span className="text-lumora-cream">Total</span>

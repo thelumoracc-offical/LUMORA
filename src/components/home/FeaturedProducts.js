@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import SmartLink from '../SmartLink';
 import { useProductsContext } from '../../context/ProductsContext';
 import ProductCard from '../ProductCard';
 import QuickViewModal from '../QuickViewModal';
@@ -20,7 +20,7 @@ const FeaturedProducts = () => {
               <RevealText type="words">Featured Products</RevealText>
             </h2>
           </div>
-          <Link to="/shop" className="btn-secondary magnetic-btn" data-cursor="interactive">View All Products</Link>
+          <SmartLink to="/shop" className="btn-secondary magnetic-btn self-center md:self-auto" data-cursor="interactive">View All Products</SmartLink>
         </ScrollReveal>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">

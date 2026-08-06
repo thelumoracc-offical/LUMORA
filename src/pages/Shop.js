@@ -13,7 +13,7 @@ const sortOptions = [
 ];
 
 const Shop = () => {
-  const { products, loading, error } = useProductsContext();
+  const { products, loading } = useProductsContext();
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
@@ -56,11 +56,6 @@ const Shop = () => {
   return (
     <div className="pt-32 md:pt-36 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
       <div className="max-w-7xl mx-auto px-6 md:px-12">
-        {error && (
-          <p className="text-center text-red-400 mb-6 text-sm">
-            Unable to load live inventory. Start the LUMORA API server.
-          </p>
-        )}
         <ScrollReveal className="text-center mb-12">
           <span className="label-dark">Shop</span>
           <h1 className="heading-lg mt-4">Our Collection</h1>

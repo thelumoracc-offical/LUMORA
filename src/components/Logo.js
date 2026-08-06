@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { scrollToTop } from '../utils/scrollLock';
+import { flushScrollToTop } from '../utils/scrollLock';
 import { isSameRoute } from './SmartLink';
 
 const SIZE_CLASS = {
@@ -15,8 +15,8 @@ const Logo = ({ className = '', size = 'md', link = true }) => {
   const handleHomeClick = (event) => {
     if (isSameRoute(location.pathname, '/')) {
       event.preventDefault();
-      scrollToTop(true);
     }
+    flushScrollToTop();
   };
 
   const panel = (

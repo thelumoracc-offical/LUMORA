@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import SmartLink from '../components/SmartLink';
 import { aboutValues, brandFeatures } from '../data/features';
 import ScrollReveal from '../components/ScrollReveal';
 import RevealText from '../components/Animation/RevealText';
@@ -49,7 +49,7 @@ const About = () => {
               <p className="text-body-dark mt-4">
                 From sustainably sourced walnut and oak to energy-efficient LED lighting, we never compromise on quality. Our Scandinavian-inspired designs blend seamlessly with any interior, creating spaces that feel both luxurious and welcoming.
               </p>
-              <Link to="/shop" className="btn-primary mt-8 inline-flex magnetic-btn" data-cursor="interactive">Explore Collection</Link>
+              <SmartLink to="/shop" className="btn-primary mt-8 inline-flex magnetic-btn" data-cursor="interactive">Explore Collection</SmartLink>
             </ScrollReveal>
           </div>
 

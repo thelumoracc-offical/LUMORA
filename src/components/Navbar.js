@@ -6,7 +6,7 @@ import Logo from './Logo';
 import SmartLink, { isSameRoute } from './SmartLink';
 import { useCart } from '../context/CartContext';
 import { useNavTheme } from '../hooks/useNavTheme';
-import { scrollToTop } from '../utils/scrollLock';
+import { flushScrollToTop } from '../utils/scrollLock';
 
 const navLinks = [
   { to: '/', label: 'Home' },
@@ -36,9 +36,9 @@ const Navbar = () => {
   const handleNavClick = (to) => (event) => {
     if (isSameRoute(location.pathname, to)) {
       event.preventDefault();
-      scrollToTop(true);
     }
     closeMobile();
+    flushScrollToTop();
   };
 
   return (

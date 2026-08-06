@@ -1,15 +1,16 @@
 import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { flushScrollToTop } from '../utils/scrollLock';
 import { useGSAP } from '@gsap/react';
 import { gsap } from '../animations/registerGsap';
 import { HiOutlineHeart, HiHeart, HiOutlineEye } from 'react-icons/hi';
 import { FaStar } from 'react-icons/fa';
 import { useCart } from '../context/CartContext';
-import { formatPrice } from '../utils/formatPrice';
+import ProductPrice from './ProductPrice';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 import { EASE } from '../animations/easing';
 import { useReducedMotion } from '../hooks/useReducedMotion';
-import lampImg from '../assets/lamp.jpg';
+import { lampImg } from '../data/productImages';
 
 const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
   const navigate = useNavigate();
@@ -25,7 +26,10 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
   const productPath = `/product/${product.slug}`;
 
   const goToProduct = () => {
-    if (product.slug) navigate(productPath);
+    if (product.slug) {
+      navigate(productPath);
+      flushScrollToTop();
+    }
   };
 
   const stopNav = (e) => {
@@ -192,7 +196,7 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
             )}
           </div>
 
-          <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20">
+          <div className="absolute bottom-0 left-0 right-0 p-4 translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] z-20 flex justify-center">
             <button
               type="button"
               onClick={(e) => {
@@ -200,7 +204,7 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
                 addToCart(product);
               }}
               disabled={!product.stock}
-              className="btn-primary w-full btn-sm magnetic-btn"
+              className="btn-primary magnetic-btn w-[17.5rem] max-w-full"
               data-cursor="interactive"
             >
               {product.stock > 0 ? 'Add to Cart' : 'Sold Out'}
@@ -228,9 +232,9 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
           <p className={`text-sm mt-1 line-clamp-2 ${dark ? 'text-lumora-muted' : 'text-lumora-text/50'}`}>
             {product.shortDescription}
           </p>
-          <p ref={priceRef} className={`font-serif text-xl mt-3 ${dark ? 'text-lumora-gold' : 'text-lumora-wood'}`}>
-            {formatPrice(product.price)}
-          </p>
+          <div ref={priceRef}>
+            <ProductPrice product={product} size="sm" className="mt-3" dark={dark} />
+          </div>
         </div>
       </div>
     </div>

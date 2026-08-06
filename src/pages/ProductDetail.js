@@ -1,15 +1,17 @@
-import { useState, useEffect, useMemo } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useEffect, useMemo, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
 import { FaStar } from 'react-icons/fa';
 import { HiOutlineMinus, HiOutlinePlus, HiOutlineHeart, HiHeart } from 'react-icons/hi';
 import { useProductsContext } from '../context/ProductsContext';
 import { useCartStock } from '../hooks/useCartStock';
-import { formatPrice } from '../utils/formatPrice';
+import ProductPrice from '../components/ProductPrice';
+import { flushScrollToTop } from '../utils/scrollLock';
 import ScrollReveal from '../components/ScrollReveal';
 import RevealText from '../components/Animation/RevealText';
 import StockNotice from '../components/StockNotice';
 import ProductImageCarousel from '../components/ProductImageCarousel';
 import ProductCard from '../components/ProductCard';
+import SmartLink from '../components/SmartLink';
 
 function stockLabel(stock, soldOut) {
   if (soldOut) return { text: 'Sold Out', className: 'bg-red-900/30 text-red-400', dot: 'bg-red-500' };
@@ -44,7 +46,7 @@ const ProductDetail = () => {
   );
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    flushScrollToTop();
   }, [slug]);
 
   useEffect(() => {
@@ -62,7 +64,7 @@ const ProductDetail = () => {
     return (
       <div className="pt-32 pb-20 text-center">
         <h1 className="heading-md">Product not found</h1>
-        <Link to="/shop" className="btn-primary mt-6 inline-flex">Back to Shop</Link>
+        <SmartLink to="/shop" className="btn-primary mt-6 inline-flex">Back to Shop</SmartLink>
       </div>
     );
   }
@@ -93,6 +95,7 @@ const ProductDetail = () => {
     if (soldOut) return;
     addToCart(product, quantity);
     navigate('/checkout');
+    flushScrollToTop();
   };
 
   return (
@@ -100,9 +103,9 @@ const ProductDetail = () => {
       <div className="max-w-7xl mx-auto px-6 md:px-12">
         <ScrollReveal>
           <nav className="text-sm text-lumora-muted mb-8 text-center">
-            <Link to="/" className="hover:text-lumora-gold transition-colors">Home</Link>
+            <SmartLink to="/" className="hover:text-lumora-gold transition-colors">Home</SmartLink>
             <span className="mx-2">/</span>
-            <Link to="/shop" className="hover:text-lumora-gold transition-colors">Shop</Link>
+            <SmartLink to="/shop" className="hover:text-lumora-gold transition-colors">Shop</SmartLink>
             <span className="mx-2">/</span>
             <span className="text-lumora-cream">{product.title}</span>
           </nav>
@@ -130,7 +133,7 @@ const ProductDetail = () => {
               <h1 className="heading-lg">
                 <RevealText type="words">{product.title}</RevealText>
               </h1>
-              <p className="font-serif text-3xl text-lumora-gold mt-4">{formatPrice(product.price)}</p>
+              <ProductPrice product={product} size="lg" className="mt-4" showLabels />
 
               {product.shortDescription && (
                 <p className="text-body-dark mt-4 text-sm">{product.shortDescription}</p>
@@ -189,7 +192,7 @@ const ProductDetail = () => {
                 />
               )}
 
-              <div className="flex flex-col sm:flex-row gap-4 mt-8">
+              <div className="flex flex-col sm:flex-row gap-4 mt-8 items-center sm:items-stretch btn-row-mobile">
                 <button
                   type="button"
                   onClick={() => addToCart(product, quantity)}
@@ -214,26 +217,73 @@ const ProductDetail = () => {
         </div>
 
         <ScrollReveal className="mt-16 w-full">
-          <div className="card-dark p-8 md:p-12 lg:p-14 w-full text-left">
-            <h2 className="font-serif text-2xl md:text-3xl text-lumora-cream mb-6">About this product</h2>
-            <p className="text-body-dark text-base md:text-lg leading-relaxed w-full max-w-none">
-              {product.description}
-            </p>
+          <div className="card-dark p-8 md:p-12 lg:p-14 w-full text-left space-y-10">
+            <section>
+              <h2 className="font-serif text-2xl md:text-3xl text-lumora-cream mb-4">About this product</h2>
+              <p className="text-body-dark text-base md:text-lg leading-relaxed">{product.description}</p>
+            </section>
+
+            {product.size?.length > 0 && (
+              <section>
+                <h3 className="font-serif text-xl text-lumora-cream mb-3">Size</h3>
+                <ul className="text-body-dark space-y-2 list-disc pl-5">
+                  {product.size.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {product.features?.length > 0 && (
+              <section>
+                <h3 className="font-serif text-xl text-lumora-cream mb-3">Features</h3>
+                <ul className="text-body-dark space-y-2 list-disc pl-5">
+                  {product.features.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {product.careInstructions?.length > 0 && (
+              <section>
+                <h3 className="font-serif text-xl text-lumora-cream mb-3">Care Instructions</h3>
+                <ul className="text-body-dark space-y-2 list-disc pl-5">
+                  {product.careInstructions.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </section>
+            )}
+
+            {product.delivery && (
+              <section>
+                <h3 className="font-serif text-xl text-lumora-cream mb-3">Delivery</h3>
+                <p className="text-body-dark leading-relaxed">{product.delivery}</p>
+              </section>
+            )}
+
+            {product.disclaimer && (
+              <section className="pt-2 border-t border-lumora-cream/10">
+                <h3 className="font-serif text-lg text-lumora-muted mb-3">Disclaimer</h3>
+                <p className="text-sm text-lumora-muted leading-relaxed">{product.disclaimer}</p>
+              </section>
+            )}
           </div>
         </ScrollReveal>
 
         {relatedProducts.length > 0 && (
-          <ScrollReveal className="mt-20 w-full text-left pl-12 md:pl-20 lg:pl-28">
-            <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4 mb-10">
-              <div className="text-left">
+          <ScrollReveal className="mt-20 w-full text-center md:text-left px-0 md:pl-20 lg:pl-28">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 items-center">
+              <div className="text-center md:text-left">
                 <span className="label-dark">Discover more</span>
                 <h2 className="heading-md mt-2">You may also like</h2>
               </div>
-              <Link to="/shop" className="text-sm text-lumora-gold hover:underline whitespace-nowrap self-start sm:self-auto">
+              <SmartLink to="/shop" className="text-sm text-lumora-gold hover:underline whitespace-nowrap">
                 View all
-              </Link>
+              </SmartLink>
             </div>
-            <div className="grid sm:grid-cols-2 gap-6 max-w-md">
+            <div className="grid sm:grid-cols-2 gap-6 max-w-md mx-auto md:mx-0">
               {relatedProducts.map((p, i) => (
                 <ProductCard key={p.id} product={p} index={i} dark />
               ))}

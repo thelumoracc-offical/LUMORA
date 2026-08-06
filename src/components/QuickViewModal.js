@@ -1,9 +1,9 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import SmartLink from './SmartLink';
 import { HiOutlineX } from 'react-icons/hi';
 import { FaStar } from 'react-icons/fa';
 import { useCartStock } from '../hooks/useCartStock';
-import { formatPrice } from '../utils/formatPrice';
+import ProductPrice from './ProductPrice';
 
 const QuickViewModal = ({ product, isOpen, onClose }) => {
   const { addToCart, isSoldOut } = useCartStock();
@@ -50,23 +50,32 @@ const QuickViewModal = ({ product, isOpen, onClose }) => {
                   ))}
                 </div>
                 <h2 className="heading-md">{product.title}</h2>
-                <p className="font-serif text-2xl text-lumora-gold mt-2">{formatPrice(product.price)}</p>
+                <ProductPrice product={product} size="md" className="mt-2" />
                 <p className={`text-sm mt-2 ${soldOut ? 'text-red-400' : 'text-green-400'}`}>
                   {soldOut ? 'Sold Out' : `${product.stock} in stock`}
                 </p>
                 <p className="text-body-dark mt-4">{product.shortDescription}</p>
-                <div className="flex flex-col sm:flex-row gap-3 mt-8">
+                <div className="flex flex-col sm:flex-row gap-3 mt-8 items-center sm:items-stretch btn-row-mobile">
                   <button
                     type="button"
-                    onClick={() => { if (!soldOut) { addToCart(product); onClose(); } }}
-                    className="btn-primary flex-1"
+                    onClick={() => {
+                      if (!soldOut) {
+                        addToCart(product);
+                        onClose();
+                      }
+                    }}
+                    className="btn-primary sm:flex-1"
                     disabled={soldOut}
                   >
                     {soldOut ? 'Sold Out' : 'Add to Cart'}
                   </button>
-                  <Link to={`/product/${product.slug}`} onClick={onClose} className="btn-secondary flex-1 text-center">
+                  <SmartLink
+                    to={`/product/${product.slug}`}
+                    onClick={onClose}
+                    className="btn-secondary sm:flex-1 text-center"
+                  >
                     View Details
-                  </Link>
+                  </SmartLink>
                 </div>
               </div>
             </div>

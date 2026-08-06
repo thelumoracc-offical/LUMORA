@@ -1,42 +1,41 @@
-import { CONTACT_PHONE, CONTACT_PHONE_DISPLAY } from './contactInfo';
-
-/** NayaPay & JazzCash account details — override via .env when needed */
-export const PAYMENT_ACCOUNTS = {
-  nayapay: {
-    label: 'NayaPay',
-    accountName: 'LUMORA',
-    number: process.env.REACT_APP_NAYAPAY_NUMBER || CONTACT_PHONE,
-    displayNumber: process.env.REACT_APP_NAYAPAY_DISPLAY || CONTACT_PHONE_DISPLAY,
-  },
-  jazzcash: {
-    label: 'JazzCash',
-    accountName: 'LUMORA',
-    number: process.env.REACT_APP_JAZZCASH_NUMBER || CONTACT_PHONE,
-    displayNumber: process.env.REACT_APP_JAZZCASH_DISPLAY || CONTACT_PHONE_DISPLAY,
-  },
-};
+import { CONTACT_PHONE } from './contactInfo';
 
 export const WHATSAPP_NUMBER = process.env.REACT_APP_WHATSAPP_NUMBER || CONTACT_PHONE;
-
 export const WHATSAPP_NUMBER_INTL = `92${WHATSAPP_NUMBER.replace(/^0/, '')}`;
+
+/** Meezan Bank account for online orders */
+export const BANK_ACCOUNT = {
+  accountName: 'MUHAMMAD HUSSNAIN ALI',
+  bankName: 'Meezan Bank Limited',
+  accountNumber: '02360111654069',
+  iban: 'PK98MEZN0002360111654069',
+};
+
+export const ONLINE_PAYMENT_TYPE = 'Bank Transfer';
 
 export const PAYMENT_OPTIONS = {
   cod: {
     paymentMethod: 'COD',
     paymentType: 'COD',
     paymentStatus: 'Pending (Cash on Delivery)',
-    label: 'COD',
+    label: 'Cash on Delivery',
     description: 'Pay when your order is delivered to your doorstep.',
   },
   online: {
     paymentMethod: 'Online Payment',
-    label: 'Online Payment (NayaPay / JazzCash)',
+    paymentType: ONLINE_PAYMENT_TYPE,
+    paymentStatus: 'Pending Verification',
+    label: 'Bank Transfer',
     description:
-      'Transfer your payment using NayaPay or JazzCash and send the payment screenshot on WhatsApp for verification.',
+      'Transfer the exact order amount to our Meezan Bank Limited account, then send your payment screenshot on WhatsApp for verification.',
   },
 };
 
-export const ONLINE_PAYMENT_TYPES = [
-  { id: 'NayaPay', label: 'NayaPay', accountKey: 'nayapay' },
-  { id: 'JazzCash', label: 'JazzCash', accountKey: 'jazzcash' },
-];
+/** Legacy types kept so older orders still display correctly in admin. */
+const LEGACY_ONLINE_TYPES = ['NayaPay', 'JazzCash'];
+
+export const isOnlinePaymentOrder = (order) =>
+  order?.paymentMethod === 'Online Payment' ||
+  order?.paymentType === ONLINE_PAYMENT_TYPE ||
+  LEGACY_ONLINE_TYPES.includes(order?.paymentType) ||
+  order?.isOnlinePayment === true;

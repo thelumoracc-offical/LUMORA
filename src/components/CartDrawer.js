@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { Link } from 'react-router-dom';
+import SmartLink from './SmartLink';
 import { HiOutlineX, HiOutlineMinus, HiOutlinePlus, HiOutlineTrash } from 'react-icons/hi';
 import { useCartStock } from '../hooks/useCartStock';
 import { formatPrice, calculateSubtotal } from '../utils/formatPrice';
@@ -51,11 +51,11 @@ const CartDrawer = () => {
             <div className="flex-1 overflow-y-auto p-6">
               <StockNotice notice={notice} className="mb-4" />
               {items.length === 0 ? (
-                <div className="text-center py-16">
-                  <p className="text-lumora-muted mb-6">Your cart is empty</p>
-                  <Link to="/shop" onClick={() => toggleDrawer(false)} className="btn-primary">
+                <div className="flex flex-col items-center justify-center text-center py-16 px-4">
+                  <p className="text-lumora-muted mb-6 text-center">Your cart is empty</p>
+                  <SmartLink to="/shop" onClick={() => toggleDrawer(false)} className="btn-primary">
                     Explore Collection
-                  </Link>
+                  </SmartLink>
                 </div>
               ) : (
                 <div className="space-y-6">
@@ -116,25 +116,25 @@ const CartDrawer = () => {
             </div>
 
             {items.length > 0 && (
-              <div className="p-6 border-t border-lumora-cream/10 space-y-4">
-                <div className="flex justify-between text-sm">
+              <div className="p-6 border-t border-lumora-cream/10 space-y-4 btn-row-mobile">
+                <div className="flex justify-between text-sm w-full">
                   <span className="text-lumora-muted">Subtotal</span>
                   <span className="font-medium text-lumora-gold">{formatPrice(subtotal)}</span>
                 </div>
-                <Link
+                <SmartLink
                   to="/cart"
                   onClick={() => toggleDrawer(false)}
-                  className="btn-secondary w-full text-center"
+                  className="btn-secondary text-center"
                 >
                   View Cart
-                </Link>
-                <Link
+                </SmartLink>
+                <SmartLink
                   to="/checkout"
                   onClick={() => toggleDrawer(false)}
-                  className="btn-primary w-full text-center"
+                  className="btn-primary text-center"
                 >
                   Checkout
-                </Link>
+                </SmartLink>
               </div>
             )}
           </motion.div>

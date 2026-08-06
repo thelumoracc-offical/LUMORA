@@ -1,29 +1,57 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchProducts } from '../services/api';
 import { enrichProduct } from '../data/productExtras';
+import { readProductCache, writeProductCache } from '../utils/productCache';
 
-export const useProducts = (pollInterval = 10000) => {
-  const [products, setProducts] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+const toEnriched = (rows) => rows.map(enrichProduct);
 
-  const load = useCallback(async () => {
+export const useProducts = (pollInterval = 0) => {
+  const initialCache = readProductCache({ allowStale: true });
+  const [products, setProducts] = useState(() =>
+    initialCache?.length ? toEnriched(initialCache) : []
+  );
+  const [loading, setLoading] = useState(!initialCache?.length);
+  const busyRef = useRef(false);
+
+  const load = useCallback(async (silent = false) => {
+    if (busyRef.current) return;
+    busyRef.current = true;
+    if (!silent) setLoading(true);
+
     try {
       const data = await fetchProducts();
-      setProducts(data.map(enrichProduct));
-      setError(null);
-    } catch (e) {
-      setError(e.message);
+      const enriched = toEnriched(data);
+      setProducts(enriched);
+      writeProductCache(data);
+    } catch {
+      const cached = readProductCache({ allowStale: true });
+      if (cached?.length) {
+        setProducts(toEnriched(cached));
+      }
     } finally {
       setLoading(false);
+      busyRef.current = false;
     }
   }, []);
 
   useEffect(() => {
-    load();
-    if (!pollInterval) return undefined;
-    const interval = setInterval(load, pollInterval);
-    return () => clearInterval(interval);
+    const cached = readProductCache({ allowStale: true });
+    load(!cached?.length);
+
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') load(true);
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    if (!pollInterval) {
+      return () => document.removeEventListener('visibilitychange', onVisible);
+    }
+
+    const interval = setInterval(() => load(true), pollInterval);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
   }, [load, pollInterval]);
 
   const getProductBySlug = useCallback(
@@ -36,5 +64,11 @@ export const useProducts = (pollInterval = 10000) => {
     [products]
   );
 
-  return { products, loading, error, reload: load, getProductBySlug, getProductById };
+  return {
+    products,
+    loading,
+    reload: () => load(false),
+    getProductBySlug,
+    getProductById,
+  };
 };

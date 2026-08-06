@@ -1,5 +1,5 @@
 import { useRef, lazy, Suspense } from 'react';
-import { Link } from 'react-router-dom';
+import SmartLink from '../SmartLink';
 import { gsap } from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { HiArrowRight } from 'react-icons/hi';
@@ -51,14 +51,14 @@ const HeroSection = () => {
               Handcrafted wooden lamps designed to bring warmth, elegance, and timeless beauty into your home.
             </p>
 
-            <div className="hero-cta flex flex-col sm:flex-row gap-3">
-              <Link to="/shop" className="btn-primary magnetic-btn w-[17.5rem] max-w-full justify-center" data-cursor="interactive">
+            <div className="hero-cta flex flex-col sm:flex-row gap-3 items-center sm:items-start">
+              <SmartLink to="/shop" className="btn-primary magnetic-btn" data-cursor="interactive">
                 Shop Collection
                 <HiArrowRight className="w-4 h-4" />
-              </Link>
-              <Link to="/about" className="btn-secondary magnetic-btn w-[17.5rem] max-w-full justify-center" data-cursor="interactive">
+              </SmartLink>
+              <SmartLink to="/about" className="btn-secondary magnetic-btn" data-cursor="interactive">
                 Explore Craftsmanship
-              </Link>
+              </SmartLink>
             </div>
           </div>
         </div>
