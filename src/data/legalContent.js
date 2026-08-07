@@ -85,3 +85,56 @@ export const termsOfService = {
     },
   ],
 };
+
+export const returnPolicy = {
+  title: 'Return Policy',
+  updated: 'August 2026',
+  intro:
+    'At Lumora, we take great care in crafting each product to ensure you receive a product that is beautiful, safe, and of the highest quality. However, if something goes wrong, we\'re here to help.',
+  sections: [
+    {
+      heading: 'Return Conditions',
+      body: 'You may request a return or refund only in the following cases:',
+      bullets: [
+        'The item is damaged or defective when delivered.',
+        'The item is not the one you ordered.',
+        'Returns and refunds are not accepted if you simply decide you no longer want the product.',
+      ],
+    },
+    {
+      heading: 'Non-Refundable Items',
+      bullets: [
+        'Used products that are not in their original condition.',
+        'Custom or personalized product orders.',
+        'Items reported after 3 days of delivery.',
+      ],
+    },
+    {
+      heading: 'Eligibility for Refund',
+      bullets: [
+        'Return is available within 3 days of delivery.',
+        'To process your request, we may require clear photos or videos of the damaged, defective, or incorrect item.',
+      ],
+    },
+    {
+      heading: 'Return Process',
+      bullets: [
+        'Once your return request is approved, you will be asked to return the product.',
+        'Return shipping costs will be covered by us for damaged, defective, or incorrect products.',
+        'Return shipping costs will be covered by you if you ordered the wrong size or product.',
+      ],
+    },
+    {
+      heading: 'Refund Process',
+      body: 'Refunds for approved returns due to customer reasons (such as ordering the wrong size or product) will be issued after a deduction of delivery cost from the total order amount. Refunds for damaged, defective, or incorrect products will be issued in full.',
+    },
+    {
+      heading: 'How to Request a Refund',
+      bullets: [
+        `Contact us at ${CONTACT_EMAIL} or ${CONTACT_PHONE_DISPLAY} within 3 days of receiving your order.`,
+        'Provide your order number, proof of purchase, and photos or videos of the issue.',
+        'Our team will review your request and guide you through the return process.',
+      ],
+    },
+  ],
+};

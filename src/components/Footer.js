@@ -19,6 +19,7 @@ const leftQuickLinks = [
 
 const rightQuickLinks = [
   { to: '/about', label: 'About Us' },
+  { to: '/return-policy', label: 'Return Policy' },
   { to: '/contact', label: 'Contact' },
 ];
 
@@ -127,7 +128,10 @@ const Footer = () => {
             <p className="w-full text-center sm:w-auto sm:text-left">
               &copy; {new Date().getFullYear()} Lumora. All rights reserved.
             </p>
-            <div className="flex justify-center sm:justify-end gap-5 sm:gap-6 w-full sm:w-auto">
+            <div className="flex flex-wrap justify-center sm:justify-end gap-5 sm:gap-6 w-full sm:w-auto">
+              <SmartLink to="/return-policy" className="hover:text-lumora-gold transition-colors">
+                Return Policy
+              </SmartLink>
               <button
                 type="button"
                 onClick={() => setLegalModal('privacy')}

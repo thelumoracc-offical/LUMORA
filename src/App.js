@@ -14,6 +14,7 @@ const Cart = lazy(() => import('./pages/Cart'));
 const Checkout = lazy(() => import('./pages/Checkout'));
 const Contact = lazy(() => import('./pages/Contact'));
 const About = lazy(() => import('./pages/About'));
+const ReturnPolicy = lazy(() => import('./pages/ReturnPolicy'));
 
 const PageLoader = () => (
   <div className="min-h-screen flex items-center justify-center bg-lumora-dark">
@@ -41,6 +42,7 @@ function App() {
                 <Route path="checkout" element={<Checkout />} />
                 <Route path="contact" element={<Contact />} />
                 <Route path="about" element={<About />} />
+                <Route path="return-policy" element={<ReturnPolicy />} />
               </Route>
             </Routes>
           </Suspense>
