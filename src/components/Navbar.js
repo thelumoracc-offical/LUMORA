@@ -12,7 +12,7 @@ const navLinks = [
   { to: '/', label: 'Home' },
   { to: '/about', label: 'About' },
   { to: '/shop', label: 'Shop' },
-  { to: '/return-policy', label: 'Returns' },
+  { to: '/return-policy', label: 'Return Policy' },
   { to: '/contact', label: 'Contact' },
 ];
 

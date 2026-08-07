@@ -20,7 +20,6 @@ const leftQuickLinks = [
 const rightQuickLinks = [
   { to: '/about', label: 'About Us' },
   { to: '/return-policy', label: 'Return Policy' },
-  { to: '/contact', label: 'Contact' },
 ];
 
 const Footer = () => {
