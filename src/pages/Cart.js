@@ -14,6 +14,8 @@ const Cart = () => {
     increaseQuantity,
     decreaseQuantity,
     getStock,
+    getCartStockIssue,
+    canProceedToCheckout,
     notice,
     clearCart,
   } = useCartStock();
@@ -24,6 +26,8 @@ const Cart = () => {
   useEffect(() => {
     if (items.length > 0) warmCheckoutBackend();
   }, [items.length]);
+
+  const cartStockIssue = getCartStockIssue();
 
   return (
     <div className="pt-28 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
@@ -61,9 +65,11 @@ const Cart = () => {
                           </h3>
                         </SmartLink>
                         <p className="text-lumora-gold font-medium mt-1">{formatPrice(item.price)}</p>
-                        {stock > 0 && stock <= 5 && (
+                        {stock <= 0 ? (
+                          <p className="text-xs text-red-400 mt-1 text-center sm:text-left font-medium">Sold out</p>
+                        ) : stock <= 5 ? (
                           <p className="text-xs text-amber-400 mt-1 text-center sm:text-left">Only {stock} in stock</p>
-                        )}
+                        ) : null}
                       </div>
                       <div className="flex flex-col items-center sm:items-center gap-1">
                         <div className="flex items-center gap-3 justify-center">
@@ -118,9 +124,24 @@ const Cart = () => {
                   <span className="text-lumora-cream">Total</span>
                   <span className="text-lumora-gold">{formatPrice(total)}</span>
                 </div>
+                {cartStockIssue && (
+                  <p className="text-red-400 text-sm text-center leading-relaxed">{cartStockIssue}</p>
+                )}
                 <div className="flex flex-col sm:flex-row gap-4 pt-4 btn-row-mobile sm:flex-row">
                   <button type="button" onClick={clearCart} className="btn-secondary sm:flex-1">Clear Cart</button>
-                  <SmartLink to="/checkout" className="btn-primary sm:flex-1 text-center">Proceed to Checkout</SmartLink>
+                  {canProceedToCheckout ? (
+                    <SmartLink to="/checkout" className="btn-primary sm:flex-1 text-center">
+                      Proceed to Checkout
+                    </SmartLink>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="btn-primary sm:flex-1 opacity-50 cursor-not-allowed"
+                    >
+                      Proceed to Checkout
+                    </button>
+                  )}
                 </div>
               </div>
             </ScrollReveal>

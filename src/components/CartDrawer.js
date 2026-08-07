@@ -14,10 +14,13 @@ const CartDrawer = () => {
     increaseQuantity,
     decreaseQuantity,
     getStock,
+    getCartStockIssue,
+    canProceedToCheckout,
     notice,
   } = useCartStock();
 
   const subtotal = calculateSubtotal(items);
+  const cartStockIssue = getCartStockIssue();
 
   return (
     <AnimatePresence>
@@ -79,6 +82,9 @@ const CartDrawer = () => {
                         <div className="flex-1 min-w-0">
                           <h3 className="font-serif text-sm text-lumora-cream truncate">{item.title}</h3>
                           <p className="text-lumora-gold font-medium mt-1">{formatPrice(item.price)}</p>
+                          {stock <= 0 && (
+                            <p className="text-xs text-red-400 mt-1 font-medium">Sold out</p>
+                          )}
                           <div className="flex items-center gap-3 mt-2">
                             <button
                               type="button"
@@ -121,6 +127,9 @@ const CartDrawer = () => {
                   <span className="text-lumora-muted">Subtotal</span>
                   <span className="font-medium text-lumora-gold">{formatPrice(subtotal)}</span>
                 </div>
+                {cartStockIssue && (
+                  <p className="text-red-400 text-xs text-center leading-relaxed">{cartStockIssue}</p>
+                )}
                 <SmartLink
                   to="/cart"
                   onClick={() => toggleDrawer(false)}
@@ -128,13 +137,23 @@ const CartDrawer = () => {
                 >
                   View Cart
                 </SmartLink>
-                <SmartLink
-                  to="/checkout"
-                  onClick={() => toggleDrawer(false)}
-                  className="btn-primary text-center"
-                >
-                  Checkout
-                </SmartLink>
+                {canProceedToCheckout ? (
+                  <SmartLink
+                    to="/checkout"
+                    onClick={() => toggleDrawer(false)}
+                    className="btn-primary text-center"
+                  >
+                    Checkout
+                  </SmartLink>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="btn-primary opacity-50 cursor-not-allowed"
+                  >
+                    Checkout
+                  </button>
+                )}
               </div>
             )}
           </motion.div>

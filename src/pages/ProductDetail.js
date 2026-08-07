@@ -36,7 +36,7 @@ const ProductDetail = () => {
   const productId = product?.id;
   const productStock = product?.stock ?? 0;
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut } = useCartStock();
+  const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut, getStock } = useCartStock();
   const [quantity, setQuantity] = useState(1);
   const [stockHint, setStockHint] = useState('');
 
@@ -92,7 +92,7 @@ const ProductDetail = () => {
   };
 
   const handleBuyNow = () => {
-    if (soldOut) return;
+    if (soldOut || getStock(product.id) <= 0) return;
     addToCart(product, quantity);
     navigate('/checkout');
     flushScrollToTop();

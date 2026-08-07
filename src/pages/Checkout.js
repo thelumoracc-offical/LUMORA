@@ -41,7 +41,7 @@ const PAYMENT_CONFIRMATION_TEXT =
 const restoredOrder = readCompletedOrder() || readPendingOrder();
 
 const Checkout = () => {
-  const { items, clearCart, notice, getStock } = useCartStock();
+  const { items, clearCart, notice, getStock, getCartStockIssue } = useCartStock();
   const [paymentCategory, setPaymentCategory] = useState('cod');
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
   const [submitted, setSubmitted] = useState(!!restoredOrder);
@@ -257,6 +257,17 @@ const Checkout = () => {
       <div className="pt-32 pb-20 text-center">
         <h1 className="heading-md">Your cart is empty</h1>
         <SmartLink to="/shop" className="btn-primary mt-6 inline-flex">Continue Shopping</SmartLink>
+      </div>
+    );
+  }
+
+  const cartStockIssue = getCartStockIssue();
+  if (!submitted && cartStockIssue) {
+    return (
+      <div className="pt-32 pb-20 px-6 text-center max-w-lg mx-auto">
+        <h1 className="heading-md">Cannot checkout</h1>
+        <p className="text-body-dark mt-4">{cartStockIssue}</p>
+        <SmartLink to="/cart" className="btn-primary mt-8 inline-flex">Back to Cart</SmartLink>
       </div>
     );
   }

@@ -5,7 +5,7 @@ import { useGSAP } from '@gsap/react';
 import { gsap } from '../animations/registerGsap';
 import { HiOutlineHeart, HiHeart, HiOutlineEye } from 'react-icons/hi';
 import { FaStar } from 'react-icons/fa';
-import { useCart } from '../context/CartContext';
+import { useCartStock } from '../hooks/useCartStock';
 import ProductPrice from './ProductPrice';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 import { EASE } from '../animations/easing';
@@ -19,8 +19,9 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
   const priceRef = useRef(null);
   const lightRef = useRef(null);
   const revealRef = useScrollReveal({ direction: 'depth', delay: index * 0.08 });
-  const { addToCart, toggleWishlist, isWishlisted } = useCart();
+  const { addToCart, toggleWishlist, isWishlisted, isSoldOut, getStock } = useCartStock();
   const wishlisted = isWishlisted(product.id);
+  const soldOut = isSoldOut(product) || getStock(product.id) <= 0;
   const reducedMotion = useReducedMotion();
 
   const productPath = `/product/${product.slug}`;
@@ -201,13 +202,14 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
               type="button"
               onClick={(e) => {
                 stopNav(e);
+                if (soldOut) return;
                 addToCart(product);
               }}
-              disabled={!product.stock}
-              className="btn-primary magnetic-btn w-[17.5rem] max-w-full"
+              disabled={soldOut}
+              className="btn-primary magnetic-btn w-[17.5rem] max-w-full disabled:opacity-50 disabled:cursor-not-allowed"
               data-cursor="interactive"
             >
-              {product.stock > 0 ? 'Add to Cart' : 'Sold Out'}
+              {soldOut ? 'Sold Out' : 'Add to Cart'}
             </button>
           </div>
         </div>
