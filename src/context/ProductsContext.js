@@ -4,9 +4,9 @@ import { warmStoreBackend } from '../services/api';
 
 const ProductsContext = createContext(null);
 
-/** Products refresh on tab focus; backend warmed on first load for faster checkout. */
+/** Products refresh every 20s + on tab focus; backend warmed on first load. */
 export const ProductsProvider = ({ children }) => {
-  const value = useProducts(0);
+  const value = useProducts(20_000);
 
   useEffect(() => {
     warmStoreBackend();

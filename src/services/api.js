@@ -174,11 +174,16 @@ async function gasRequest(action, payload = {}, attempt = 1, options = {}) {
     let result;
     if (isProductFetch) {
       try {
-        result = await gasGetRequest('getProducts', { activeOnly: 'true' }, 1, 1);
+        result = await gasGetRequest(
+          'getProducts',
+          { activeOnly: 'true', _: String(Date.now()) },
+          1,
+          skipCache ? 2 : 1
+        );
       } catch {
         result = await gasPostRequest(
           'getProducts',
-          { activeOnly: true },
+          { activeOnly: true, _: Date.now() },
           1,
           PRODUCT_FETCH_ATTEMPTS
         );

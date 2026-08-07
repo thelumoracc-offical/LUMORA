@@ -6,6 +6,7 @@ import { gsap } from '../animations/registerGsap';
 import { HiOutlineHeart, HiHeart, HiOutlineEye } from 'react-icons/hi';
 import { FaStar } from 'react-icons/fa';
 import { useCartStock } from '../hooks/useCartStock';
+import { useProductsContext } from '../context/ProductsContext';
 import ProductPrice from './ProductPrice';
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 import { EASE } from '../animations/easing';
@@ -20,8 +21,9 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
   const lightRef = useRef(null);
   const revealRef = useScrollReveal({ direction: 'depth', delay: index * 0.08 });
   const { addToCart, toggleWishlist, isWishlisted, getStock } = useCartStock();
+  const { stockSynced } = useProductsContext();
   const wishlisted = isWishlisted(product.id);
-  const soldOut = getStock(product.id) <= 0;
+  const soldOut = stockSynced && getStock(product.id) <= 0;
   const reducedMotion = useReducedMotion();
 
   const productPath = `/product/${product.slug}`;

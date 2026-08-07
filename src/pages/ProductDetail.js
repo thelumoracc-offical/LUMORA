@@ -13,7 +13,14 @@ import ProductImageCarousel from '../components/ProductImageCarousel';
 import ProductCard from '../components/ProductCard';
 import SmartLink from '../components/SmartLink';
 
-function stockLabel(stock, soldOut) {
+function stockLabel(stock, soldOut, pending) {
+  if (pending) {
+    return {
+      text: 'Checking availability…',
+      className: 'bg-lumora-cream/10 text-lumora-muted',
+      dot: 'bg-lumora-muted animate-pulse',
+    };
+  }
   if (soldOut) return { text: 'Sold Out', className: 'bg-red-900/30 text-red-400', dot: 'bg-red-500' };
   if (stock <= 5) {
     return {
@@ -31,7 +38,7 @@ function stockLabel(stock, soldOut) {
 
 const ProductDetail = () => {
   const { slug } = useParams();
-  const { products, getProductBySlug, loading } = useProductsContext();
+  const { products, getProductBySlug, loading, stockSynced } = useProductsContext();
   const product = getProductBySlug(slug);
   const productId = product?.id;
   const navigate = useNavigate();
@@ -70,8 +77,9 @@ const ProductDetail = () => {
   }
 
   const wishlisted = isWishlisted(product.id);
-  const soldOut = liveStock <= 0;
-  const stock = stockLabel(liveStock, soldOut);
+  const stockPending = !stockSynced;
+  const soldOut = stockSynced && liveStock <= 0;
+  const stock = stockLabel(liveStock, soldOut, stockPending);
 
   const handleIncreaseQty = () => {
     if (soldOut) {
@@ -92,7 +100,7 @@ const ProductDetail = () => {
   };
 
   const handleBuyNow = () => {
-    if (soldOut || getStock(product.id) <= 0) return;
+    if (stockPending || soldOut || getStock(product.id) <= 0) return;
     addToCart(product, quantity);
     navigate('/checkout');
     flushScrollToTop();
@@ -197,16 +205,16 @@ const ProductDetail = () => {
                   type="button"
                   onClick={() => addToCart(product, quantity)}
                   className="btn-primary flex-1 magnetic-btn"
-                  disabled={soldOut}
+                  disabled={stockPending || soldOut}
                   data-cursor="interactive"
                 >
-                  {soldOut ? 'Sold Out' : 'Add to Cart'}
+                  {stockPending ? 'Checking…' : soldOut ? 'Sold Out' : 'Add to Cart'}
                 </button>
                 <button
                   type="button"
                   onClick={handleBuyNow}
                   className="btn-secondary flex-1 magnetic-btn"
-                  disabled={soldOut}
+                  disabled={stockPending || soldOut}
                   data-cursor="interactive"
                 >
                   Buy Now

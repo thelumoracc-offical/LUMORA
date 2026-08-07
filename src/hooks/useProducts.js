@@ -6,14 +6,15 @@ import { readProductCache, writeProductCache } from '../utils/productCache';
 
 const toEnriched = (rows) => rows.map(enrichProduct);
 
-export const useProducts = (pollInterval = 0) => {
-  const initialCache = readProductCache({ allowStale: false });
+export const useProducts = (pollInterval = 20_000) => {
+  const initialCache = readProductCache({ allowStale: true });
   const [products, setProducts] = useState(() =>
     initialCache?.length ? toEnriched(initialCache) : toEnriched(FALLBACK_API_PRODUCTS)
   );
   const [loading, setLoading] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
+  const [stockSynced, setStockSynced] = useState(Boolean(initialCache?.length));
   const busyRef = useRef(false);
   const productsRef = useRef(products);
   productsRef.current = products;
@@ -32,12 +33,14 @@ export const useProducts = (pollInterval = 0) => {
       if (Array.isArray(data) && data.length > 0) {
         setProducts(toEnriched(data));
         writeProductCache(data);
+        setStockSynced(true);
         setLoadError(false);
       }
     } catch {
-      const cached = readProductCache({ allowStale: false });
+      const cached = readProductCache({ allowStale: true });
       if (cached?.length) {
         setProducts(toEnriched(cached));
+        setStockSynced(true);
       } else {
         setProducts(toEnriched(FALLBACK_API_PRODUCTS));
       }
@@ -59,19 +62,21 @@ export const useProducts = (pollInterval = 0) => {
     }
     load(true);
 
-    const onVisible = () => {
+    const refreshIfVisible = () => {
       if (document.visibilityState === 'visible') load(true);
     };
-    document.addEventListener('visibilitychange', onVisible);
+    document.addEventListener('visibilitychange', refreshIfVisible);
+    window.addEventListener('focus', refreshIfVisible);
 
-    if (!pollInterval) {
-      return () => document.removeEventListener('visibilitychange', onVisible);
+    let interval;
+    if (pollInterval > 0) {
+      interval = setInterval(refreshIfVisible, pollInterval);
     }
 
-    const interval = setInterval(() => load(true), pollInterval);
     return () => {
-      clearInterval(interval);
-      document.removeEventListener('visibilitychange', onVisible);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
+      window.removeEventListener('focus', refreshIfVisible);
+      if (interval) clearInterval(interval);
     };
   }, [load, pollInterval]);
 
@@ -90,6 +95,7 @@ export const useProducts = (pollInterval = 0) => {
     loading,
     refreshing,
     loadError,
+    stockSynced,
     reload: () => load(false),
     getProductBySlug,
     getProductById,
