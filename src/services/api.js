@@ -8,6 +8,15 @@ const CACHE_TTL_MS = 15 * 60_000;
 const STALE_TTL_MS = 24 * 60 * 60_000;
 const MAX_ATTEMPTS = 4;
 
+class GasRetryError extends Error {
+  constructor(delay) {
+    super('Retry GAS request');
+    this.name = 'GasRetryError';
+    this.retry = true;
+    this.delay = delay;
+  }
+}
+
 const memoryCache = { data: null, at: 0 };
 let inflight = null;
 
@@ -64,7 +73,7 @@ function parseGasResponse(text, attempt, action, payload, retryFn) {
     const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
     const isHtml = preview.startsWith('<!DOCTYPE') || preview.startsWith('<html');
     if (isHtml && attempt < MAX_ATTEMPTS) {
-      throw { retry: true, delay: 800 * attempt };
+      throw new GasRetryError(800 * attempt);
     }
     const stale = getStaleProducts();
     if (action === 'getProducts' && stale) return stale;
