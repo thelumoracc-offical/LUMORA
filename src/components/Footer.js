@@ -1,11 +1,10 @@
 import { useState } from 'react';
 import SmartLink from './SmartLink';
 import { FaFacebookF, FaInstagram } from 'react-icons/fa';
-import { HiOutlineMail, HiOutlinePhone } from 'react-icons/hi';
 import Logo from './Logo';
 import LegalModal from './LegalModal';
 import { privacyPolicy, termsOfService } from '../data/legalContent';
-import { CONTACT_EMAIL, CONTACT_PHONE_DISPLAY, SOCIAL_LINKS } from '../data/contactInfo';
+import { SOCIAL_LINKS } from '../data/contactInfo';
 
 const socialIcons = {
   Instagram: FaInstagram,
@@ -61,7 +60,7 @@ const Footer = () => {
             </div>
 
             {/* Quick Links */}
-            <div className="lg:col-span-3 flex flex-col items-center md:items-start text-center md:text-left border-t border-lumora-cream/10 pt-8 md:border-0 md:pt-0">
+            <div className="lg:col-span-7 flex flex-col items-center md:items-start text-center md:text-left border-t border-lumora-cream/10 pt-8 md:border-0 md:pt-0">
               <h4 className="font-serif text-base md:text-lg text-lumora-gold mb-5 tracking-wide">
                 Quick Links
               </h4>
@@ -89,37 +88,6 @@ const Footer = () => {
                   ))}
                 </div>
               </div>
-            </div>
-
-            {/* Contact */}
-            <div className="lg:col-span-4 flex flex-col items-center md:items-start border-t border-lumora-cream/10 pt-8 md:border-0 md:pt-0 lg:pl-4">
-              <h4 className="font-serif text-base md:text-lg text-lumora-gold mb-5 tracking-wide text-center md:text-left w-full">
-                Contact
-              </h4>
-              <ul className="w-full max-w-[280px] space-y-4 mx-auto md:mx-0">
-                <li>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className="grid grid-cols-[2.25rem_1fr] items-center gap-3 text-sm text-lumora-muted hover:text-lumora-gold transition-colors group"
-                  >
-                    <span className="w-9 h-9 rounded-full border border-lumora-cream/10 flex items-center justify-center group-hover:border-lumora-gold/30 transition-colors">
-                      <HiOutlineMail className="w-4 h-4 text-lumora-gold" />
-                    </span>
-                    <span className="text-left break-all sm:break-normal">{CONTACT_EMAIL}</span>
-                  </a>
-                </li>
-                <li>
-                  <a
-                    href={`tel:${CONTACT_PHONE_DISPLAY.replace(/\s/g, '')}`}
-                    className="grid grid-cols-[2.25rem_1fr] items-center gap-3 text-sm text-lumora-muted hover:text-lumora-gold transition-colors group"
-                  >
-                    <span className="w-9 h-9 rounded-full border border-lumora-cream/10 flex items-center justify-center group-hover:border-lumora-gold/30 transition-colors">
-                      <HiOutlinePhone className="w-4 h-4 text-lumora-gold" />
-                    </span>
-                    <span className="text-left">{CONTACT_PHONE_DISPLAY}</span>
-                  </a>
-                </li>
-              </ul>
             </div>
           </div>
 

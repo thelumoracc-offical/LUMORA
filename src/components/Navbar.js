@@ -59,7 +59,7 @@ const Navbar = () => {
                 to={link.to}
                 end={link.to === '/'}
                 onClick={handleNavClick(link.to)}
-                className={`relative py-1 text-[13px] lg:text-sm tracking-[0.22em] uppercase font-medium transition-colors duration-300 ${theme.link}`}
+                className={`relative py-1 text-[13px] lg:text-sm tracking-[0.22em] uppercase font-medium whitespace-nowrap transition-colors duration-300 ${theme.link}`}
                 data-cursor="interactive"
               >
                 {({ isActive }) => (
