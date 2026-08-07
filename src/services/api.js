@@ -4,7 +4,7 @@
 import { GAS_URL } from '../config/apiConfig';
 import { readProductCache, writeProductCache } from '../utils/productCache';
 
-const CACHE_TTL_MS = 15 * 60_000;
+const CACHE_TTL_MS = 2 * 60_000;
 const STALE_TTL_MS = 24 * 60 * 60_000;
 const MAX_ATTEMPTS = 4;
 const PRODUCT_FETCH_ATTEMPTS = 2;
@@ -20,6 +20,7 @@ class GasRetryError extends Error {
 
 const memoryCache = { data: null, at: 0 };
 let inflight = null;
+let inflightFresh = null;
 
 function seedMemoryFromStorage() {
   if (memoryCache.data) return;
@@ -151,17 +152,22 @@ async function gasPostRequest(action, payload = {}, attempt = 1, maxAttempts = M
   }
 }
 
-async function gasRequest(action, payload = {}, attempt = 1) {
+async function gasRequest(action, payload = {}, attempt = 1, options = {}) {
   if (!GAS_URL) {
     throw new Error('Google Apps Script URL is not configured.');
   }
 
+  const skipCache = options.skipCache === true;
   const isProductFetch = action === 'getProducts';
   if (isProductFetch && attempt === 1) {
-    seedMemoryFromStorage();
-    const fresh = memoryCache.data && Date.now() - memoryCache.at < CACHE_TTL_MS;
-    if (fresh) return memoryCache.data;
-    if (inflight) return inflight;
+    if (!skipCache) {
+      seedMemoryFromStorage();
+      const fresh = memoryCache.data && Date.now() - memoryCache.at < CACHE_TTL_MS;
+      if (fresh) return memoryCache.data;
+      if (inflight) return inflight;
+    } else if (inflightFresh) {
+      return inflightFresh;
+    }
   }
 
   const run = (async () => {
@@ -189,18 +195,21 @@ async function gasRequest(action, payload = {}, attempt = 1) {
   })();
 
   if (isProductFetch && attempt === 1) {
-    inflight = run;
+    if (skipCache) inflightFresh = run;
+    else inflight = run;
     try {
       return await run;
     } finally {
-      inflight = null;
+      if (skipCache) inflightFresh = null;
+      else inflight = null;
     }
   }
 
   return run;
 }
 
-export const fetchProducts = () => gasRequest('getProducts', { activeOnly: true });
+export const fetchProducts = (options = {}) =>
+  gasRequest('getProducts', { activeOnly: true }, 1, options);
 
 /** Wake GAS + prefetch products so checkout is faster later. */
 export function warmStoreBackend() {

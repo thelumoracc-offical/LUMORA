@@ -19,9 +19,9 @@ const ProductCard = ({ product, onQuickView, index = 0, dark = true }) => {
   const priceRef = useRef(null);
   const lightRef = useRef(null);
   const revealRef = useScrollReveal({ direction: 'depth', delay: index * 0.08 });
-  const { addToCart, toggleWishlist, isWishlisted, isSoldOut, getStock } = useCartStock();
+  const { addToCart, toggleWishlist, isWishlisted, getStock } = useCartStock();
   const wishlisted = isWishlisted(product.id);
-  const soldOut = isSoldOut(product) || getStock(product.id) <= 0;
+  const soldOut = getStock(product.id) <= 0;
   const reducedMotion = useReducedMotion();
 
   const productPath = `/product/${product.slug}`;

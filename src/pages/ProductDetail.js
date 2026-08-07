@@ -34,9 +34,9 @@ const ProductDetail = () => {
   const { products, getProductBySlug, loading } = useProductsContext();
   const product = getProductBySlug(slug);
   const productId = product?.id;
-  const productStock = product?.stock ?? 0;
   const navigate = useNavigate();
   const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut, getStock } = useCartStock();
+  const liveStock = product ? getStock(product.id) : 0;
   const [quantity, setQuantity] = useState(1);
   const [stockHint, setStockHint] = useState('');
 
@@ -50,9 +50,9 @@ const ProductDetail = () => {
   }, [slug]);
 
   useEffect(() => {
-    if (!productId || productStock <= 0) return;
-    setQuantity((q) => Math.min(q, productStock));
-  }, [productId, productStock]);
+    if (!productId || liveStock <= 0) return;
+    setQuantity((q) => Math.min(q, liveStock));
+  }, [productId, liveStock]);
 
   if (loading) {
     return (
@@ -70,16 +70,16 @@ const ProductDetail = () => {
   }
 
   const wishlisted = isWishlisted(product.id);
-  const soldOut = isSoldOut(product);
-  const stock = stockLabel(product.stock, soldOut);
+  const soldOut = liveStock <= 0;
+  const stock = stockLabel(liveStock, soldOut);
 
   const handleIncreaseQty = () => {
     if (soldOut) {
       setStockHint('Sold Out');
       return;
     }
-    if (quantity >= product.stock) {
-      setStockHint(`Only ${product.stock} in stock`);
+    if (quantity >= liveStock) {
+      setStockHint(`Only ${liveStock} in stock`);
       return;
     }
     setStockHint('');
@@ -160,7 +160,7 @@ const ProductDetail = () => {
                     <button
                       type="button"
                       onClick={handleIncreaseQty}
-                      disabled={soldOut || quantity >= product.stock}
+                      disabled={soldOut || quantity >= liveStock}
                       className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-lumora-cream/10 transition-colors disabled:opacity-40 magnetic-btn text-lumora-cream"
                       data-cursor="interactive"
                     >

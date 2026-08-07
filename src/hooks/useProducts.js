@@ -7,7 +7,7 @@ import { readProductCache, writeProductCache } from '../utils/productCache';
 const toEnriched = (rows) => rows.map(enrichProduct);
 
 export const useProducts = (pollInterval = 0) => {
-  const initialCache = readProductCache({ allowStale: true });
+  const initialCache = readProductCache({ allowStale: false });
   const [products, setProducts] = useState(() =>
     initialCache?.length ? toEnriched(initialCache) : toEnriched(FALLBACK_API_PRODUCTS)
   );
@@ -28,14 +28,14 @@ export const useProducts = (pollInterval = 0) => {
     }
 
     try {
-      const data = await fetchProducts();
+      const data = await fetchProducts({ skipCache: true });
       if (Array.isArray(data) && data.length > 0) {
         setProducts(toEnriched(data));
         writeProductCache(data);
         setLoadError(false);
       }
     } catch {
-      const cached = readProductCache({ allowStale: true });
+      const cached = readProductCache({ allowStale: false });
       if (cached?.length) {
         setProducts(toEnriched(cached));
       } else {
@@ -50,6 +50,13 @@ export const useProducts = (pollInterval = 0) => {
   }, []);
 
   useEffect(() => {
+    try {
+      localStorage.removeItem('lumora_products_cache_v1');
+      localStorage.removeItem('lumora_products_cache_v2');
+      localStorage.removeItem('lumora_products_cache_v3');
+    } catch {
+      /* private mode */
+    }
     load(true);
 
     const onVisible = () => {
@@ -74,7 +81,7 @@ export const useProducts = (pollInterval = 0) => {
   );
 
   const getProductById = useCallback(
-    (id) => products.find((p) => p.id === id),
+    (id) => products.find((p) => String(p.id) === String(id)),
     [products]
   );
 

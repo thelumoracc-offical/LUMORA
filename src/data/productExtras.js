@@ -107,7 +107,7 @@ export const enrichProduct = (apiProduct) => {
     title: extra.displayName || apiProduct.name,
     slug: apiProduct.slug,
     ...pricing,
-    stock: apiProduct.stock,
+    stock: Number(apiProduct.stock) || 0,
     shortDescription:
       extra.shortDescription ||
       description.slice(0, 120) + (description.length > 120 ? '…' : ''),

@@ -6,8 +6,9 @@ import { useCartStock } from '../hooks/useCartStock';
 import ProductPrice from './ProductPrice';
 
 const QuickViewModal = ({ product, isOpen, onClose }) => {
-  const { addToCart, isSoldOut } = useCartStock();
+  const { addToCart, isSoldOut, getStock } = useCartStock();
   const soldOut = isSoldOut(product);
+  const stock = getStock(product.id);
 
   if (!product) return null;
 
@@ -52,7 +53,7 @@ const QuickViewModal = ({ product, isOpen, onClose }) => {
                 <h2 className="heading-md">{product.title}</h2>
                 <ProductPrice product={product} size="md" className="mt-2" />
                 <p className={`text-sm mt-2 ${soldOut ? 'text-red-400' : 'text-green-400'}`}>
-                  {soldOut ? 'Sold Out' : `${product.stock} in stock`}
+                  {soldOut ? 'Sold Out' : `${stock} in stock`}
                 </p>
                 <p className="text-body-dark mt-4">{product.shortDescription}</p>
                 <div className="flex flex-col sm:flex-row gap-3 mt-8 items-center sm:items-stretch btn-row-mobile">

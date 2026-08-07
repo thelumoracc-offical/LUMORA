@@ -16,8 +16,12 @@ export function useCartStock() {
   }, [products, syncCartStock]);
 
   const getStock = useCallback(
-    (productId) => getProductById(productId)?.stock ?? cart.items.find((i) => i.id === productId)?.maxStock ?? 0,
-    [getProductById, cart.items]
+    (productId) => {
+      const live = getProductById(productId)?.stock;
+      if (live !== undefined && live !== null) return Number(live) || 0;
+      return 0;
+    },
+    [getProductById]
   );
 
   const increaseQuantity = useCallback(
@@ -39,11 +43,9 @@ export function useCartStock() {
   const isSoldOut = useCallback(
     (product) => {
       if (!product) return true;
-      const live = getProductById(product.id)?.stock;
-      if (live !== undefined) return live <= 0;
-      return !product.stock || product.stock <= 0;
+      return getStock(product.id) <= 0;
     },
-    [getProductById]
+    [getStock]
   );
 
   const getCartStockIssue = useCallback(() => {
@@ -64,11 +66,11 @@ export function useCartStock() {
 
   const addToCart = useCallback(
     (product, quantity = 1) => {
-      const liveStock = getProductById(product.id)?.stock ?? product.stock ?? 0;
+      const liveStock = getStock(product.id);
       if (liveStock <= 0) return;
       cart.addToCart({ ...product, stock: liveStock }, quantity);
     },
-    [cart, getProductById]
+    [cart, getStock]
   );
 
   return {

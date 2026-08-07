@@ -1,6 +1,6 @@
-const CACHE_KEY = 'lumora_products_cache_v3';
-const FRESH_TTL_MS = 2 * 60_000;
-const STALE_TTL_MS = 30 * 60_000;
+const CACHE_KEY = 'lumora_products_cache_v4';
+const FRESH_TTL_MS = 60_000;
+const STALE_TTL_MS = 5 * 60_000;
 
 function parseCache(raw) {
   if (!raw) return null;
@@ -33,6 +33,7 @@ export function writeProductCache(data) {
     // Drop legacy caches that may contain outdated hardcoded prices.
     localStorage.removeItem('lumora_products_cache_v1');
     localStorage.removeItem('lumora_products_cache_v2');
+    localStorage.removeItem('lumora_products_cache_v3');
   } catch {
     /* storage full or private mode */
   }
@@ -43,6 +44,7 @@ export function clearProductCache() {
     localStorage.removeItem(CACHE_KEY);
     localStorage.removeItem('lumora_products_cache_v1');
     localStorage.removeItem('lumora_products_cache_v2');
+    localStorage.removeItem('lumora_products_cache_v3');
   } catch {
     /* ignore */
   }
