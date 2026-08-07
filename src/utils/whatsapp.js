@@ -48,6 +48,31 @@ export function buildPaymentWhatsAppMessage({ orderId, customer, paymentType, to
   return lines.join('\n');
 }
 
+/** Customer message when checkout times out but the order may still have gone through. */
+export function buildOrderConfirmationHelpMessage({ customer, total, paymentType }) {
+  const lines = [
+    'Hi,',
+    'I placed an order on LUMORA but did not see confirmation on the website.',
+    '',
+    'Customer Name:',
+    customer.fullName,
+    '',
+    'Phone:',
+    customer.phone,
+    '',
+    'Payment Method:',
+    paymentType || 'COD',
+    '',
+    'Amount:',
+    `PKR ${Number(total || 0).toLocaleString('en-PK')}`,
+    '',
+    'Please confirm whether my order was received.',
+    '',
+    'Thank you.',
+  ];
+  return lines.join('\n');
+}
+
 /**
  * Builds the full wa.me URL with the pre-filled message.
  */

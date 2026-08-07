@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react';
 import SmartLink from '../components/SmartLink';
 import { useCartStock } from '../hooks/useCartStock';
 import { formatPrice, calculateSubtotal, calculateDelivery } from '../utils/formatPrice';
-import { submitOrder, warmCheckoutBackend } from '../services/api';
+import { submitOrder, warmCheckoutBackend, OrderPendingError } from '../services/api';
 import ScrollReveal from '../components/ScrollReveal';
 import StockNotice from '../components/StockNotice';
 import OrderConfirmation from '../components/OrderConfirmation';
@@ -12,6 +12,8 @@ import { PROVINCES, CITIES_BY_PROVINCE } from '../data/pakistanLocations';
 import { PAYMENT_OPTIONS } from '../data/paymentConfig';
 import {
   buildPaymentWhatsAppMessage,
+  buildOrderConfirmationHelpMessage,
+  buildWhatsAppUrl,
   openWhatsApp,
   reserveWhatsAppWindow,
   isMobileDevice,
@@ -48,6 +50,7 @@ const Checkout = () => {
   const [orderSnapshot, setOrderSnapshot] = useState(restoredOrder);
   const [submitError, setSubmitError] = useState('');
   const [processingMessage, setProcessingMessage] = useState('');
+  const [pendingOrderHelp, setPendingOrderHelp] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [paymentErrors, setPaymentErrors] = useState({});
@@ -144,6 +147,7 @@ const Checkout = () => {
 
     setSubmitError('');
     setProcessingMessage('');
+    setPendingOrderHelp('');
     setPaymentErrors({});
 
     const errors = validateCheckoutForm(form);
@@ -245,12 +249,33 @@ const Checkout = () => {
         clearPendingOrder();
       }
     } catch (err) {
+      if (err instanceof OrderPendingError) {
+        setPendingOrderHelp(err.message);
+        setProcessingMessage(
+          'Please wait — do not place another order while we confirm your request.'
+        );
+        return;
+      }
       submitLockRef.current = false;
       setProcessingMessage('');
+      setPendingOrderHelp('');
       setSubmitError(err.message);
       setSubmitting(false);
     }
   };
+
+  const pendingHelpWhatsAppMessage = pendingOrderHelp
+    ? buildOrderConfirmationHelpMessage({
+        customer: form,
+        total,
+        paymentType: isOnline
+          ? PAYMENT_OPTIONS.online.paymentType
+          : PAYMENT_OPTIONS.cod.paymentType,
+      })
+    : null;
+  const pendingHelpWhatsAppUrl = pendingHelpWhatsAppMessage
+    ? buildWhatsAppUrl(pendingHelpWhatsAppMessage)
+    : null;
 
   if (items.length === 0 && !submitted) {
     return (
@@ -521,6 +546,27 @@ const Checkout = () => {
                 <p className="text-xs text-lumora-muted mt-2 text-center leading-relaxed">
                   WhatsApp will open automatically after your order is placed.
                 </p>
+              )}
+              {pendingOrderHelp && (
+                <div className="mt-3 space-y-3 text-left">
+                  <p className="text-amber-300/95 text-sm leading-relaxed px-3 py-3 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                    {pendingOrderHelp}
+                  </p>
+                  {pendingHelpWhatsAppUrl && (
+                    <a
+                      href={pendingHelpWhatsAppUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        openWhatsApp(pendingHelpWhatsAppMessage);
+                      }}
+                      className="flex items-center justify-center gap-2 w-full px-5 py-3.5 rounded-xl bg-[#25D366] hover:bg-[#20BD5A] text-white font-medium text-sm transition-colors"
+                    >
+                      Contact us on WhatsApp
+                    </a>
+                  )}
+                </div>
               )}
               {submitError && (
                 <p className="text-red-400 text-sm mt-3 text-center">{submitError}</p>

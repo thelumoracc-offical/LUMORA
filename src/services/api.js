@@ -223,9 +223,19 @@ export function warmCheckoutBackend() {
 let inflightOrder = null;
 let inflightOrderKey = null;
 
+export const ORDER_PENDING_HELP_MESSAGE =
+  'Your order may still be processing. Check your email for confirmation — including your spam or junk folder. If you do not receive an email, contact us on WhatsApp with your name and phone number and we will confirm your order for you.';
+
+export class OrderPendingError extends Error {
+  constructor(message = ORDER_PENDING_HELP_MESSAGE) {
+    super(message);
+    this.name = 'OrderPendingError';
+  }
+}
+
 async function gasPostCreateOrder(payload) {
   const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 28000);
+  const timeoutId = setTimeout(() => controller.abort(), 45000);
 
   let text;
   try {
@@ -240,9 +250,7 @@ async function gasPostCreateOrder(payload) {
     text = await res.text();
   } catch (err) {
     if (err?.name === 'AbortError') {
-      throw new Error(
-        'This is taking longer than usual. If you don\'t see confirmation, check your email — your order may already be placed.'
-      );
+      throw new OrderPendingError();
     }
     throw new Error('Could not reach the store. Please check your connection and try again.');
   } finally {
