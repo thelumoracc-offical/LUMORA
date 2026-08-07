@@ -43,10 +43,10 @@ const STATUS_COPY = {
     tone: 'green',
   },
   'Pending Verification': {
-    badge: 'Payment Pending Verification',
-    title: 'Your order has been created',
+    badge: 'Awaiting Payment Proof',
+    title: 'Thank you — one last step',
     message:
-      'Your order has been created successfully. Your payment is currently awaiting verification by our team. Once your payment is verified, your order status will automatically change to Processing and we will begin preparing your order.',
+      'Your order is reserved. Transfer the total to our Meezan Bank account, then send your payment screenshot on WhatsApp with your Order ID. Once verified, we will confirm your order and begin preparing it.',
     tone: 'amber',
   },
   Processing: {
@@ -230,15 +230,14 @@ export default function OrderConfirmation({ order }) {
           <div className="mt-6 space-y-3 text-left">
             <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-lumora-dark/40 border border-lumora-cream/10">
               <span className="text-xs text-lumora-muted uppercase tracking-wider">Order Status</span>
-              <StatusPill label="Pending Verification" />
+              <StatusPill label="Reserved" />
             </div>
             <div className="flex items-center justify-between px-4 py-3 rounded-lg bg-lumora-dark/40 border border-lumora-cream/10">
               <span className="text-xs text-lumora-muted uppercase tracking-wider">Payment Status</span>
-              <StatusPill label="Pending Verification" />
+              <StatusPill label="Awaiting Proof" />
             </div>
             <p className="text-xs text-amber-300/90 px-4 py-3 rounded-lg bg-amber-500/10 border border-amber-500/20 leading-relaxed">
-              Send your payment screenshot on WhatsApp to complete verification.
-              Include your Order #{order.orderId} in the message.
+              After transferring to Meezan Bank, send your payment screenshot on WhatsApp with Order #{order.orderId}.
             </p>
             {paymentWhatsAppUrl && (
               <a
