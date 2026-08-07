@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "include": ["/*"],
+  "exclude": ["/static/*", "/logo.png", "/manifest.json", "/robots.txt"]
+}

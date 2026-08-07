@@ -13,23 +13,33 @@ if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
 
-/* Recover from stale cached JS chunks after deploy */
+/* Recover from stale cached JS/CSS chunks after deploy */
 if (typeof window !== 'undefined') {
-  const CHUNK_RELOAD_KEY = 'lumora_chunk_reload';
+  const ASSET_RELOAD_KEY = 'lumora_asset_reload';
   window.addEventListener('error', (event) => {
     const msg = String(event.message || '');
-    const src = String(event.filename || '');
-    const isChunkFailure =
+    const src = String(event.filename || event.target?.href || '');
+    const isAssetFailure =
       msg.includes('Loading chunk') ||
       msg.includes('ChunkLoadError') ||
-      (src.includes('/static/js/') && msg.includes('Unexpected token'));
-    if (!isChunkFailure) return;
-    if (sessionStorage.getItem(CHUNK_RELOAD_KEY)) return;
-    sessionStorage.setItem(CHUNK_RELOAD_KEY, '1');
+      src.includes('/static/js/') ||
+      src.includes('/static/css/');
+    if (!isAssetFailure) return;
+    if (sessionStorage.getItem(ASSET_RELOAD_KEY)) return;
+    sessionStorage.setItem(ASSET_RELOAD_KEY, '1');
     window.location.reload();
-  });
+  }, true);
   window.addEventListener('load', () => {
-    sessionStorage.removeItem(CHUNK_RELOAD_KEY);
+    sessionStorage.removeItem(ASSET_RELOAD_KEY);
+    const failedStylesheet = Array.from(document.querySelectorAll('link[rel="stylesheet"]')).some(
+      (link) => link.href && !link.sheet
+    );
+    if (failedStylesheet && !sessionStorage.getItem('lumora_css_reload')) {
+      sessionStorage.setItem('lumora_css_reload', '1');
+      window.location.reload();
+    } else {
+      sessionStorage.removeItem('lumora_css_reload');
+    }
   });
 }
 
