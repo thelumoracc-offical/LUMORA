@@ -26,9 +26,13 @@ const LoadingScreen = ({ onComplete }) => {
       clearInterval(interval);
     }, 900);
 
+    /* Never block the site if GSAP or animations fail */
+    const forceDone = setTimeout(() => onComplete?.(), 2200);
+
     return () => {
       clearInterval(interval);
       clearTimeout(maxWait);
+      clearTimeout(forceDone);
     };
   }, [reducedMotion, onComplete]);
 

@@ -152,6 +152,23 @@ async function gasPostRequest(action, payload = {}, attempt = 1, maxAttempts = M
   }
 }
 
+const PRODUCT_FETCH_TIMEOUT_MS = 20_000;
+
+function withTimeout(promise, ms, label = 'Request') {
+  return new Promise((resolve, reject) => {
+    const timer = setTimeout(() => reject(new Error(`${label} timed out`)), ms);
+    promise
+      .then((value) => {
+        clearTimeout(timer);
+        resolve(value);
+      })
+      .catch((err) => {
+        clearTimeout(timer);
+        reject(err);
+      });
+  });
+}
+
 async function gasRequest(action, payload = {}, attempt = 1, options = {}) {
   if (!GAS_URL) {
     throw new Error('Google Apps Script URL is not configured.');
@@ -173,21 +190,24 @@ async function gasRequest(action, payload = {}, attempt = 1, options = {}) {
   const run = (async () => {
     let result;
     if (isProductFetch) {
-      try {
-        result = await gasGetRequest(
-          'getProducts',
-          { activeOnly: 'true', _: String(Date.now()) },
-          1,
-          skipCache ? 2 : 1
-        );
-      } catch {
-        result = await gasPostRequest(
-          'getProducts',
-          { activeOnly: true, _: Date.now() },
-          1,
-          PRODUCT_FETCH_ATTEMPTS
-        );
-      }
+      const fetchLive = async () => {
+        try {
+          return await gasGetRequest(
+            'getProducts',
+            { activeOnly: 'true', _: String(Date.now()) },
+            1,
+            skipCache ? 2 : 1
+          );
+        } catch {
+          return gasPostRequest(
+            'getProducts',
+            { activeOnly: true, _: Date.now() },
+            1,
+            PRODUCT_FETCH_ATTEMPTS
+          );
+        }
+      };
+      result = await withTimeout(fetchLive(), PRODUCT_FETCH_TIMEOUT_MS, 'Product fetch');
     } else {
       result = await gasPostRequest(action, payload);
     }
