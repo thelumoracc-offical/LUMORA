@@ -7,6 +7,7 @@ import { readProductCache, writeProductCache } from '../utils/productCache';
 const CACHE_TTL_MS = 15 * 60_000;
 const STALE_TTL_MS = 24 * 60 * 60_000;
 const MAX_ATTEMPTS = 4;
+const PRODUCT_FETCH_ATTEMPTS = 2;
 
 class GasRetryError extends Error {
   constructor(delay) {
@@ -65,15 +66,15 @@ function normalizeCreateOrderResult(raw) {
   return { ...payload, orderId: normalizedId, id: normalizedId };
 }
 
-function parseGasResponse(text, attempt, action, payload, retryFn) {
+function parseGasResponse(text, attempt, action, maxAttempts = MAX_ATTEMPTS) {
   let data;
   try {
     data = JSON.parse(text);
   } catch {
     const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
     const isHtml = preview.startsWith('<!DOCTYPE') || preview.startsWith('<html');
-    if (isHtml && attempt < MAX_ATTEMPTS) {
-      throw new GasRetryError(800 * attempt);
+    if (isHtml && attempt < maxAttempts) {
+      throw new GasRetryError(400 * attempt);
     }
     const stale = getStaleProducts();
     if (action === 'getProducts' && stale) return stale;
@@ -93,7 +94,7 @@ function parseGasResponse(text, attempt, action, payload, retryFn) {
   return data.data !== undefined ? data.data : data;
 }
 
-async function gasGetRequest(action, params = {}, attempt = 1) {
+async function gasGetRequest(action, params = {}, attempt = 1, maxAttempts = MAX_ATTEMPTS) {
   const qs = new URLSearchParams({ action, ...params });
   const url = `${GAS_URL}?${qs.toString()}`;
 
@@ -101,22 +102,20 @@ async function gasGetRequest(action, params = {}, attempt = 1) {
   try {
     res = await fetch(url, { method: 'GET', mode: 'cors', redirect: 'follow' });
   } catch (networkErr) {
-    if (attempt < MAX_ATTEMPTS) {
+    if (attempt < maxAttempts) {
       await new Promise((r) => setTimeout(r, 500 * attempt));
-      return gasGetRequest(action, params, attempt + 1);
+      return gasGetRequest(action, params, attempt + 1, maxAttempts);
     }
     throw networkErr;
   }
 
   const text = await res.text();
   try {
-    return parseGasResponse(text, attempt, action, params, () =>
-      gasGetRequest(action, params, attempt + 1)
-    );
+    return parseGasResponse(text, attempt, action, maxAttempts);
   } catch (err) {
     if (err?.retry) {
       await new Promise((r) => setTimeout(r, err.delay));
-      return gasGetRequest(action, params, attempt + 1);
+      return gasGetRequest(action, params, attempt + 1, maxAttempts);
     }
     throw err;
   }
@@ -142,9 +141,7 @@ async function gasPostRequest(action, payload = {}, attempt = 1, maxAttempts = M
   }
 
   try {
-    return parseGasResponse(text, attempt, action, payload, () =>
-      gasPostRequest(action, payload, attempt + 1, maxAttempts)
-    );
+    return parseGasResponse(text, attempt, action, maxAttempts);
   } catch (err) {
     if (err?.retry && attempt < maxAttempts) {
       await new Promise((r) => setTimeout(r, err.delay));
@@ -171,9 +168,14 @@ async function gasRequest(action, payload = {}, attempt = 1) {
     let result;
     if (isProductFetch) {
       try {
-        result = await gasGetRequest('getProducts', { activeOnly: 'true' });
+        result = await gasGetRequest('getProducts', { activeOnly: 'true' }, 1, 1);
       } catch {
-        result = await gasPostRequest('getProducts', { activeOnly: true });
+        result = await gasPostRequest(
+          'getProducts',
+          { activeOnly: true },
+          1,
+          PRODUCT_FETCH_ATTEMPTS
+        );
       }
     } else {
       result = await gasPostRequest(action, payload);
@@ -200,12 +202,22 @@ async function gasRequest(action, payload = {}, attempt = 1) {
 
 export const fetchProducts = () => gasRequest('getProducts', { activeOnly: true });
 
-/** Silent prefetch — wakes Google Apps Script while user fills checkout form. */
-export function warmCheckoutBackend() {
+/** Wake GAS + prefetch products so checkout is faster later. */
+export function warmStoreBackend() {
   if (!GAS_URL) return;
   fetch(`${GAS_URL}?action=healthCheck`, { method: 'GET', mode: 'cors', redirect: 'follow' }).catch(
     () => {}
   );
+  fetch(`${GAS_URL}?action=getProducts&activeOnly=true`, {
+    method: 'GET',
+    mode: 'cors',
+    redirect: 'follow',
+  }).catch(() => {});
+}
+
+/** Silent prefetch on checkout page. */
+export function warmCheckoutBackend() {
+  warmStoreBackend();
 }
 
 let inflightOrder = null;

@@ -1,11 +1,17 @@
-import { createContext, useContext } from 'react';
+import { createContext, useContext, useEffect } from 'react';
 import { useProducts } from '../hooks/useProducts';
+import { warmStoreBackend } from '../services/api';
 
 const ProductsContext = createContext(null);
 
-/** No background polling — products refresh on tab focus only (see useProducts). */
+/** Products refresh on tab focus; backend warmed on first load for faster checkout. */
 export const ProductsProvider = ({ children }) => {
   const value = useProducts(0);
+
+  useEffect(() => {
+    warmStoreBackend();
+  }, []);
+
   return <ProductsContext.Provider value={value}>{children}</ProductsContext.Provider>;
 };
 

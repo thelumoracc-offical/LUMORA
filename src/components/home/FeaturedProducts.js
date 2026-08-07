@@ -24,7 +24,7 @@ const FeaturedProducts = () => {
         </ScrollReveal>
 
         <div className="grid md:grid-cols-2 gap-8 max-w-4xl mx-auto">
-          {loading ? (
+          {loading && products.length === 0 ? (
             <p className="col-span-2 text-center text-lumora-muted">Loading collection...</p>
           ) : (
             products.map((product, i) => (

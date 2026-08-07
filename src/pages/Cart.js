@@ -1,7 +1,9 @@
 import SmartLink from '../components/SmartLink';
+import { useEffect } from 'react';
 import { HiOutlineMinus, HiOutlinePlus, HiOutlineTrash } from 'react-icons/hi';
 import { useCartStock } from '../hooks/useCartStock';
 import { formatPrice, calculateSubtotal, calculateDelivery } from '../utils/formatPrice';
+import { warmCheckoutBackend } from '../services/api';
 import ScrollReveal from '../components/ScrollReveal';
 import StockNotice from '../components/StockNotice';
 
@@ -18,6 +20,10 @@ const Cart = () => {
   const subtotal = calculateSubtotal(items);
   const delivery = calculateDelivery();
   const total = subtotal + delivery;
+
+  useEffect(() => {
+    if (items.length > 0) warmCheckoutBackend();
+  }, [items.length]);
 
   return (
     <div className="pt-28 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">

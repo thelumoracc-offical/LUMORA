@@ -47,7 +47,7 @@ const Shop = () => {
     return result;
   }, [products, search, sortBy]);
 
-  if (loading) {
+  if (loading && products.length === 0) {
     return (
       <div className="pt-32 pb-20 text-center text-lumora-muted">Loading products...</div>
     );

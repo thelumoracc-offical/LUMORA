@@ -11,14 +11,21 @@ export const useProducts = (pollInterval = 0) => {
   const [products, setProducts] = useState(() =>
     initialCache?.length ? toEnriched(initialCache) : toEnriched(FALLBACK_API_PRODUCTS)
   );
-  const [loading, setLoading] = useState(!initialCache?.length);
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
   const [loadError, setLoadError] = useState(false);
   const busyRef = useRef(false);
+  const productsRef = useRef(products);
+  productsRef.current = products;
 
   const load = useCallback(async (silent = false) => {
     if (busyRef.current) return;
     busyRef.current = true;
-    if (!silent) setLoading(true);
+    if (silent) {
+      setRefreshing(true);
+    } else if (productsRef.current.length === 0) {
+      setLoading(true);
+    }
 
     try {
       const data = await fetchProducts();
@@ -37,13 +44,13 @@ export const useProducts = (pollInterval = 0) => {
       setLoadError(true);
     } finally {
       setLoading(false);
+      setRefreshing(false);
       busyRef.current = false;
     }
   }, []);
 
   useEffect(() => {
-    const cached = readProductCache({ allowStale: true });
-    load(!cached?.length);
+    load(true);
 
     const onVisible = () => {
       if (document.visibilityState === 'visible') load(true);
@@ -74,6 +81,7 @@ export const useProducts = (pollInterval = 0) => {
   return {
     products,
     loading,
+    refreshing,
     loadError,
     reload: () => load(false),
     getProductBySlug,
