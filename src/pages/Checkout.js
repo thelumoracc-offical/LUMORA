@@ -47,6 +47,7 @@ const Checkout = () => {
   const [submitted, setSubmitted] = useState(!!restoredOrder);
   const [orderSnapshot, setOrderSnapshot] = useState(restoredOrder);
   const [submitError, setSubmitError] = useState('');
+  const [processingMessage, setProcessingMessage] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
   const [paymentErrors, setPaymentErrors] = useState({});
@@ -131,9 +132,18 @@ const Checkout = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (submitLockRef.current || submitting || submitted) return;
+
+    if (submitted) return;
+
+    if (submitLockRef.current || submitting) {
+      setProcessingMessage(
+        'Please wait — we are processing your order. Do not click again or place another order.'
+      );
+      return;
+    }
 
     setSubmitError('');
+    setProcessingMessage('');
     setPaymentErrors({});
 
     const errors = validateCheckoutForm(form);
@@ -168,6 +178,9 @@ const Checkout = () => {
 
     submitLockRef.current = true;
     setSubmitting(true);
+    setProcessingMessage(
+      'Please wait — we are processing your order. Do not click again or place another order.'
+    );
     const whatsAppWindow = isOnline ? reserveWhatsAppWindow() : null;
 
     const fingerprint = buildCheckoutFingerprint(
@@ -233,6 +246,7 @@ const Checkout = () => {
       }
     } catch (err) {
       submitLockRef.current = false;
+      setProcessingMessage('');
       setSubmitError(err.message);
       setSubmitting(false);
     }
@@ -481,11 +495,17 @@ const Checkout = () => {
               </div>
               <button
                 type="submit"
-                className="btn-primary w-full mt-8"
+                className="btn-primary w-full mt-8 disabled:opacity-60 disabled:pointer-events-none"
                 disabled={submitting || submitted}
+                aria-busy={submitting}
               >
-                {submitting ? 'Placing your order…' : 'Place Order'}
+                {submitting ? 'Processing your order…' : 'Place Order'}
               </button>
+              {submitting && (
+                <p className="text-amber-300/95 text-sm mt-3 text-center leading-relaxed px-2 py-2.5 rounded-lg bg-amber-500/10 border border-amber-500/20">
+                  {processingMessage}
+                </p>
+              )}
               {isOnline && !submitting && (
                 <p className="text-xs text-lumora-muted mt-2 text-center leading-relaxed">
                   WhatsApp will open automatically after your order is placed.
