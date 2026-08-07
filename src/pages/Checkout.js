@@ -1,8 +1,8 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import SmartLink from '../components/SmartLink';
 import { useCartStock } from '../hooks/useCartStock';
 import { formatPrice, calculateSubtotal, calculateDelivery } from '../utils/formatPrice';
-import { submitOrder } from '../services/api';
+import { submitOrder, warmCheckoutBackend } from '../services/api';
 import ScrollReveal from '../components/ScrollReveal';
 import StockNotice from '../components/StockNotice';
 import OrderConfirmation from '../components/OrderConfirmation';
@@ -14,7 +14,21 @@ import {
   buildPaymentWhatsAppMessage,
   openWhatsApp,
   reserveWhatsAppWindow,
+  isMobileDevice,
 } from '../utils/whatsapp';
+import {
+  getCheckoutIdempotencyKey,
+  clearCheckoutIdempotencyKey,
+  buildCheckoutFingerprint,
+} from '../utils/orderIdempotency';
+import {
+  savePendingOrder,
+  readPendingOrder,
+  readCompletedOrder,
+  saveCompletedOrder,
+  clearPendingOrder,
+  clearCompletedOrder,
+} from '../utils/orderSession';
 import {
   sanitizePhone,
   sanitizePostalCode,
@@ -24,12 +38,14 @@ import {
 const PAYMENT_CONFIRMATION_TEXT =
   'I confirm that I have completed my payment and understand that my order will only be processed after I send my payment screenshot on WhatsApp and the payment has been verified by the LUMORA team.';
 
+const restoredOrder = readCompletedOrder() || readPendingOrder();
+
 const Checkout = () => {
   const { items, clearCart, notice, getStock } = useCartStock();
   const [paymentCategory, setPaymentCategory] = useState('cod');
   const [paymentConfirmed, setPaymentConfirmed] = useState(false);
-  const [submitted, setSubmitted] = useState(false);
-  const [orderSnapshot, setOrderSnapshot] = useState(null);
+  const [submitted, setSubmitted] = useState(!!restoredOrder);
+  const [orderSnapshot, setOrderSnapshot] = useState(restoredOrder);
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
@@ -49,6 +65,19 @@ const Checkout = () => {
   const total = subtotal + delivery;
   const cityOptions = form.province ? CITIES_BY_PROVINCE[form.province] || [] : [];
   const isOnline = paymentCategory === 'online';
+  const submitLockRef = useRef(false);
+
+  useEffect(() => {
+    warmCheckoutBackend();
+  }, []);
+
+  useEffect(() => {
+    if (items.length > 0 && submitted) {
+      setSubmitted(false);
+      setOrderSnapshot(null);
+      clearCompletedOrder();
+    }
+  }, [items.length, submitted]);
 
   useEffect(() => {
     if (submitted) scrollToTop(true);
@@ -102,6 +131,8 @@ const Checkout = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submitLockRef.current || submitting || submitted) return;
+
     setSubmitError('');
     setPaymentErrors({});
 
@@ -135,12 +166,20 @@ const Checkout = () => {
           paymentStatus: PAYMENT_OPTIONS.cod.paymentStatus,
         };
 
+    submitLockRef.current = true;
     setSubmitting(true);
-    // Reserve a tab during the click — popup blockers reject window.open after await
     const whatsAppWindow = isOnline ? reserveWhatsAppWindow() : null;
+
+    const fingerprint = buildCheckoutFingerprint(
+      items,
+      total,
+      paymentPayload.paymentMethod
+    );
+    const idempotencyKey = getCheckoutIdempotencyKey(fingerprint);
 
     try {
       const result = await submitOrder({
+        idempotencyKey,
         items: items.map((item) => ({
           productId: item.id,
           productName: item.title,
@@ -152,6 +191,8 @@ const Checkout = () => {
         delivery,
         total,
       });
+
+      clearCheckoutIdempotencyKey();
 
       const snapshot = {
         orderId: result.orderId,
@@ -167,6 +208,12 @@ const Checkout = () => {
         isOnlinePayment: isOnline,
       };
 
+      savePendingOrder(snapshot);
+      saveCompletedOrder(snapshot);
+      setOrderSnapshot(snapshot);
+      clearCart();
+      setSubmitted(true);
+
       if (isOnline) {
         const message = buildPaymentWhatsAppMessage({
           orderId: result.orderId,
@@ -174,15 +221,19 @@ const Checkout = () => {
           paymentType: PAYMENT_OPTIONS.online.paymentType,
           total,
         });
-        openWhatsApp(message, { preOpenedWindow: whatsAppWindow });
+        openWhatsApp(message, {
+          preOpenedWindow: whatsAppWindow,
+          deferMobileNavigation: true,
+        });
+        if (!isMobileDevice()) {
+          clearPendingOrder();
+        }
+      } else {
+        clearPendingOrder();
       }
-
-      setOrderSnapshot(snapshot);
-      clearCart();
-      setSubmitted(true);
     } catch (err) {
+      submitLockRef.current = false;
       setSubmitError(err.message);
-    } finally {
       setSubmitting(false);
     }
   };
@@ -428,8 +479,12 @@ const Checkout = () => {
                   <span className="text-lumora-gold">{formatPrice(total)}</span>
                 </div>
               </div>
-              <button type="submit" className="btn-primary w-full mt-8" disabled={submitting}>
-                {submitting ? 'Processing...' : 'Place Order'}
+              <button
+                type="submit"
+                className="btn-primary w-full mt-8"
+                disabled={submitting || submitted}
+              >
+                {submitting ? 'Placing your order…' : 'Place Order'}
               </button>
               {isOnline && !submitting && (
                 <p className="text-xs text-lumora-muted mt-2 text-center leading-relaxed">

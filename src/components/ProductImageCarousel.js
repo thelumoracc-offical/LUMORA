@@ -40,17 +40,17 @@ const ProductImageCarousel = ({ images = [], alt = '', intervalMs = 5000 }) => {
 
   return (
     <div
-      className="space-y-4"
+      className="w-full max-w-full min-w-0 space-y-4"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
-      <div className="relative aspect-square rounded-3xl overflow-hidden glass group">
+      <div className="relative w-full max-w-full min-w-0 aspect-square rounded-2xl sm:rounded-3xl overflow-hidden glass group">
         <AnimatePresence mode="wait" initial={false}>
           <motion.img
             key={images[index]}
             src={images[index]}
             alt={`${alt} — view ${index + 1}`}
-            className="w-full h-full object-cover"
+            className="w-full h-full max-w-full object-cover"
             initial={{ opacity: 0, scale: 1.03 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0, scale: 0.98 }}
@@ -102,13 +102,13 @@ const ProductImageCarousel = ({ images = [], alt = '', intervalMs = 5000 }) => {
       </div>
 
       {count > 1 && (
-        <div className="flex gap-3 overflow-x-auto pb-1">
+        <div className="flex gap-2 sm:gap-3 overflow-x-auto pb-1 w-full max-w-full min-w-0 snap-x snap-mandatory">
           {images.map((img, i) => (
             <button
               key={img}
               type="button"
               onClick={() => goTo(i)}
-              className={`flex-shrink-0 w-20 h-20 rounded-xl overflow-hidden border-2 transition-all ${
+              className={`flex-shrink-0 w-16 h-16 sm:w-20 sm:h-20 rounded-lg sm:rounded-xl overflow-hidden border-2 transition-all snap-start ${
                 index === i
                   ? 'border-lumora-gold shadow-glow'
                   : 'border-lumora-cream/10 opacity-60 hover:opacity-100'

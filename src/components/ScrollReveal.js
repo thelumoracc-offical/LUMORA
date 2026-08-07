@@ -1,5 +1,6 @@
 import { useScrollReveal } from '../hooks/useScrollAnimations';
 import { useReducedMotion } from '../hooks/useReducedMotion';
+import { useMediaQuery } from '../hooks/useMediaQuery';
 
 const ScrollReveal = ({
   children,
@@ -10,13 +11,17 @@ const ScrollReveal = ({
 }) => {
   const ref = useScrollReveal({ direction, delay, once });
   const reducedMotion = useReducedMotion();
+  const isMobile = useMediaQuery('(max-width: 767px)');
 
   if (reducedMotion) {
-    return <div className={className}>{children}</div>;
+    return <div className={`w-full min-w-0 ${className}`}>{children}</div>;
   }
 
   return (
-    <div ref={ref} className={`scroll-reveal preserve-3d ${className}`}>
+    <div
+      ref={ref}
+      className={`scroll-reveal ${isMobile ? '' : 'preserve-3d'} ${className}`}
+    >
       {children}
     </div>
   );

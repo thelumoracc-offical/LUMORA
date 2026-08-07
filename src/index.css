@@ -8,6 +8,10 @@
 @layer base {
   html {
     scroll-behavior: auto;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+    -webkit-text-size-adjust: 100%;
   }
 
   html.lenis, html.lenis body {
@@ -21,11 +25,35 @@
   body {
     @apply text-lumora-cream/90 font-sans antialiased;
     background: transparent;
-    overflow-x: hidden;
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  #root {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: clip;
+  }
+
+  img,
+  video,
+  canvas,
+  svg {
+    max-width: 100%;
   }
 
   p {
     @apply text-justify;
+  }
+
+  @media (max-width: 639px) {
+    p,
+    .text-body,
+    .text-body-dark {
+      text-align: left;
+      text-wrap: pretty;
+    }
   }
 
   a,
@@ -157,7 +185,15 @@
   }
 
   .section-padding {
-    @apply px-6 md:px-12 lg:px-20 py-20 md:py-28;
+    @apply px-4 sm:px-6 md:px-12 lg:px-20 py-16 sm:py-20 md:py-28;
+  }
+
+  .page-container {
+    @apply w-full max-w-7xl mx-auto px-4 sm:px-6 md:px-12 min-w-0;
+  }
+
+  .scroll-reveal {
+    @apply w-full min-w-0 max-w-full overflow-x-clip;
   }
 
   .heading-xl {
@@ -165,7 +201,7 @@
   }
 
   .heading-lg {
-    @apply font-serif text-3xl md:text-4xl font-medium leading-tight text-lumora-cream;
+    @apply font-serif text-2xl sm:text-3xl md:text-4xl font-medium leading-tight text-lumora-cream break-words;
   }
 
   .heading-md {

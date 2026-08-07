@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { fetchProducts } from '../services/api';
 import { enrichProduct } from '../data/productExtras';
+import { FALLBACK_API_PRODUCTS } from '../data/fallbackProducts';
 import { readProductCache, writeProductCache } from '../utils/productCache';
 
 const toEnriched = (rows) => rows.map(enrichProduct);
@@ -8,9 +9,10 @@ const toEnriched = (rows) => rows.map(enrichProduct);
 export const useProducts = (pollInterval = 0) => {
   const initialCache = readProductCache({ allowStale: true });
   const [products, setProducts] = useState(() =>
-    initialCache?.length ? toEnriched(initialCache) : []
+    initialCache?.length ? toEnriched(initialCache) : toEnriched(FALLBACK_API_PRODUCTS)
   );
   const [loading, setLoading] = useState(!initialCache?.length);
+  const [loadError, setLoadError] = useState(false);
   const busyRef = useRef(false);
 
   const load = useCallback(async (silent = false) => {
@@ -20,14 +22,19 @@ export const useProducts = (pollInterval = 0) => {
 
     try {
       const data = await fetchProducts();
-      const enriched = toEnriched(data);
-      setProducts(enriched);
-      writeProductCache(data);
+      if (Array.isArray(data) && data.length > 0) {
+        setProducts(toEnriched(data));
+        writeProductCache(data);
+        setLoadError(false);
+      }
     } catch {
       const cached = readProductCache({ allowStale: true });
       if (cached?.length) {
         setProducts(toEnriched(cached));
+      } else {
+        setProducts(toEnriched(FALLBACK_API_PRODUCTS));
       }
+      setLoadError(true);
     } finally {
       setLoading(false);
       busyRef.current = false;
@@ -67,6 +74,7 @@ export const useProducts = (pollInterval = 0) => {
   return {
     products,
     loading,
+    loadError,
     reload: () => load(false),
     getProductBySlug,
     getProductById,

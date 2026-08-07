@@ -4,13 +4,19 @@ import { WHATSAPP_NUMBER_INTL, BANK_ACCOUNT, ONLINE_PAYMENT_TYPE } from '../data
  * Returns a zero-padded plain order number string, e.g. "000042"
  */
 export function formatOrderNumber(orderId) {
-  return String(orderId).padStart(6, '0');
+  if (orderId === undefined || orderId === null || orderId === '') {
+    throw new Error('Order number is missing.');
+  }
+  return String(orderId).replace(/\D/g, '').padStart(6, '0');
 }
 
 /**
  * Builds the pre-filled WhatsApp message customers send after bank transfer.
  */
 export function buildPaymentWhatsAppMessage({ orderId, customer, paymentType, total }) {
+  if (orderId === undefined || orderId === null || orderId === '') {
+    throw new Error('Cannot build WhatsApp message without an order number.');
+  }
   const lines = [
     'Hi,',
     'I have placed an order on LUMORA.',
@@ -74,15 +80,20 @@ export function reserveWhatsAppWindow() {
 
 /**
  * Opens WhatsApp with a pre-filled message.
- * - Mobile: same-tab navigation → WhatsApp app
+ * - Mobile: same-tab navigation → WhatsApp app (call savePendingOrder before this)
  * - Desktop: redirects pre-opened tab, or opens new tab, or same-tab fallback
  */
 export function openWhatsApp(message, options = {}) {
   const url = buildWhatsAppUrl(message);
-  const { preOpenedWindow } = options;
+  const { preOpenedWindow, deferMobileNavigation = false } = options;
 
   if (isMobileDevice()) {
-    window.location.assign(url);
+    const go = () => window.location.assign(url);
+    if (deferMobileNavigation) {
+      requestAnimationFrame(go);
+      return true;
+    }
+    go();
     return true;
   }
 

@@ -11,7 +11,8 @@ export function useCartStock() {
   useEffect(() => {
     if (!products.length) return;
     const stockMap = Object.fromEntries(products.map((p) => [p.id, p.stock]));
-    syncCartStock(stockMap);
+    const priceMap = Object.fromEntries(products.map((p) => [p.id, p.price]));
+    syncCartStock({ stock: stockMap, prices: priceMap });
   }, [products, syncCartStock]);
 
   const getStock = useCallback(

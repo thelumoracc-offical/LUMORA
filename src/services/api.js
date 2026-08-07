@@ -1,13 +1,12 @@
 /**
  * Google Apps Script Web App client for the LUMORA storefront.
  */
-import { readProductCache, writeProductCache, clearProductCache } from '../utils/productCache';
-
-const GAS_URL = process.env.REACT_APP_GAS_URL || '';
+import { GAS_URL } from '../config/apiConfig';
+import { readProductCache, writeProductCache } from '../utils/productCache';
 
 const CACHE_TTL_MS = 15 * 60_000;
 const STALE_TTL_MS = 24 * 60 * 60_000;
-const MAX_ATTEMPTS = 2;
+const MAX_ATTEMPTS = 4;
 
 const memoryCache = { data: null, at: 0 };
 let inflight = null;
@@ -28,9 +27,127 @@ function getStaleProducts() {
   return memoryCache.data;
 }
 
+function storeProductCache(result) {
+  memoryCache.data = result;
+  memoryCache.at = Date.now();
+  writeProductCache(result);
+}
+
+function normalizeCreateOrderResult(raw) {
+  if (!raw || typeof raw !== 'object') {
+    throw new Error('Invalid order response from server. Please try again.');
+  }
+
+  let payload = raw;
+  if (payload.data !== undefined && payload.data !== null && !payload.orderId && !payload.id) {
+    payload = typeof payload.data === 'string'
+      ? JSON.parse(payload.data)
+      : payload.data;
+  }
+
+  const orderId = payload.orderId ?? payload.id ?? payload.order_id;
+  if (orderId === undefined || orderId === null || orderId === '') {
+    throw new Error(
+      'Order could not be confirmed — no order number returned. Please contact us on WhatsApp with your name and phone.'
+    );
+  }
+
+  const normalizedId = Number(String(orderId).replace(/\D/g, '')) || orderId;
+  return { ...payload, orderId: normalizedId, id: normalizedId };
+}
+
+function parseGasResponse(text, attempt, action, payload, retryFn) {
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
+    const isHtml = preview.startsWith('<!DOCTYPE') || preview.startsWith('<html');
+    if (isHtml && attempt < MAX_ATTEMPTS) {
+      throw { retry: true, delay: 800 * attempt };
+    }
+    const stale = getStaleProducts();
+    if (action === 'getProducts' && stale) return stale;
+    throw new Error(
+      isHtml
+        ? 'Store temporarily busy — please wait and refresh.'
+        : `Invalid response from Google Apps Script (${preview || 'empty'})`
+    );
+  }
+
+  if (data.error) {
+    const stale = getStaleProducts();
+    if (action === 'getProducts' && stale) return stale;
+    throw new Error(data.error);
+  }
+
+  return data.data !== undefined ? data.data : data;
+}
+
+async function gasGetRequest(action, params = {}, attempt = 1) {
+  const qs = new URLSearchParams({ action, ...params });
+  const url = `${GAS_URL}?${qs.toString()}`;
+
+  let res;
+  try {
+    res = await fetch(url, { method: 'GET', mode: 'cors', redirect: 'follow' });
+  } catch (networkErr) {
+    if (attempt < MAX_ATTEMPTS) {
+      await new Promise((r) => setTimeout(r, 500 * attempt));
+      return gasGetRequest(action, params, attempt + 1);
+    }
+    throw networkErr;
+  }
+
+  const text = await res.text();
+  try {
+    return parseGasResponse(text, attempt, action, params, () =>
+      gasGetRequest(action, params, attempt + 1)
+    );
+  } catch (err) {
+    if (err?.retry) {
+      await new Promise((r) => setTimeout(r, err.delay));
+      return gasGetRequest(action, params, attempt + 1);
+    }
+    throw err;
+  }
+}
+
+async function gasPostRequest(action, payload = {}, attempt = 1, maxAttempts = MAX_ATTEMPTS) {
+  let text;
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action, ...payload }),
+    });
+    text = await res.text();
+  } catch (networkErr) {
+    if (attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, 300 * attempt));
+      return gasPostRequest(action, payload, attempt + 1, maxAttempts);
+    }
+    throw networkErr;
+  }
+
+  try {
+    return parseGasResponse(text, attempt, action, payload, () =>
+      gasPostRequest(action, payload, attempt + 1, maxAttempts)
+    );
+  } catch (err) {
+    if (err?.retry && attempt < maxAttempts) {
+      await new Promise((r) => setTimeout(r, err.delay));
+      return gasPostRequest(action, payload, attempt + 1, maxAttempts);
+    }
+    throw err;
+  }
+}
+
 async function gasRequest(action, payload = {}, attempt = 1) {
   if (!GAS_URL) {
-    throw new Error('REACT_APP_GAS_URL is not configured. Set it in your .env file.');
+    throw new Error('Google Apps Script URL is not configured.');
   }
 
   const isProductFetch = action === 'getProducts';
@@ -42,63 +159,19 @@ async function gasRequest(action, payload = {}, attempt = 1) {
   }
 
   const run = (async () => {
-    let text;
-    try {
-      const res = await fetch(GAS_URL, {
-        method: 'POST',
-        mode: 'cors',
-        redirect: 'follow',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action, ...payload }),
-      });
-      text = await res.text();
-    } catch (networkErr) {
-      if (attempt < MAX_ATTEMPTS) {
-        await new Promise((r) => setTimeout(r, 400 * attempt));
-        return gasRequest(action, payload, attempt + 1);
+    let result;
+    if (isProductFetch) {
+      try {
+        result = await gasGetRequest('getProducts', { activeOnly: 'true' });
+      } catch {
+        result = await gasPostRequest('getProducts', { activeOnly: true });
       }
-      if (isProductFetch) {
-        const stale = getStaleProducts();
-        if (stale) return stale;
-      }
-      throw networkErr;
+    } else {
+      result = await gasPostRequest(action, payload);
     }
-
-    let data;
-    try {
-      data = JSON.parse(text);
-    } catch {
-      const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
-      const isHtml = preview.startsWith('<!DOCTYPE') || preview.startsWith('<html');
-      if (isHtml && attempt < MAX_ATTEMPTS) {
-        await new Promise((r) => setTimeout(r, 600 * attempt));
-        return gasRequest(action, payload, attempt + 1);
-      }
-      if (isProductFetch) {
-        const stale = getStaleProducts();
-        if (stale) return stale;
-      }
-      throw new Error(
-        isHtml
-          ? 'Store temporarily busy — please wait and refresh.'
-          : `Invalid response from Google Apps Script (${preview || 'empty'})`
-      );
-    }
-
-    if (data.error) {
-      if (isProductFetch) {
-        const stale = getStaleProducts();
-        if (stale) return stale;
-      }
-      throw new Error(data.error);
-    }
-
-    const result = data.data !== undefined ? data.data : data;
 
     if (isProductFetch) {
-      memoryCache.data = result;
-      memoryCache.at = Date.now();
-      writeProductCache(result);
+      storeProductCache(result);
     }
 
     return result;
@@ -118,11 +191,78 @@ async function gasRequest(action, payload = {}, attempt = 1) {
 
 export const fetchProducts = () => gasRequest('getProducts', { activeOnly: true });
 
-export const submitOrder = (order) => {
-  memoryCache.data = null;
-  memoryCache.at = 0;
-  clearProductCache();
-  return gasRequest('createOrder', order);
+/** Silent prefetch — wakes Google Apps Script while user fills checkout form. */
+export function warmCheckoutBackend() {
+  if (!GAS_URL) return;
+  fetch(`${GAS_URL}?action=healthCheck`, { method: 'GET', mode: 'cors', redirect: 'follow' }).catch(
+    () => {}
+  );
+}
+
+let inflightOrder = null;
+let inflightOrderKey = null;
+
+async function gasPostCreateOrder(payload) {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 28000);
+
+  let text;
+  try {
+    const res = await fetch(GAS_URL, {
+      method: 'POST',
+      mode: 'cors',
+      redirect: 'follow',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: 'createOrder', ...payload }),
+      signal: controller.signal,
+    });
+    text = await res.text();
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      throw new Error(
+        'This is taking longer than usual. If you don\'t see confirmation, check your email — your order may already be placed.'
+      );
+    }
+    throw new Error('Could not reach the store. Please check your connection and try again.');
+  } finally {
+    clearTimeout(timeoutId);
+  }
+
+  let data;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    const preview = text.replace(/\s+/g, ' ').trim().slice(0, 120);
+    const isHtml = preview.startsWith('<!DOCTYPE') || preview.startsWith('<html');
+    throw new Error(
+      isHtml
+        ? 'Something went wrong on our side. Please try again in a moment.'
+        : `Invalid response from server (${preview || 'empty'})`
+    );
+  }
+
+  if (data.error) throw new Error(data.error);
+  return data.data !== undefined ? data.data : data;
+}
+
+export const submitOrder = async (order) => {
+  const key = order.idempotencyKey || '';
+  if (inflightOrder && inflightOrderKey === key) {
+    return inflightOrder;
+  }
+
+  inflightOrderKey = key;
+  inflightOrder = (async () => {
+    const result = await gasPostCreateOrder(order);
+    return normalizeCreateOrderResult(result);
+  })();
+
+  try {
+    return await inflightOrder;
+  } finally {
+    inflightOrder = null;
+    inflightOrderKey = null;
+  }
 };
 
 export const fetchOrder = (orderId) => gasRequest('getOrderById', { orderId });

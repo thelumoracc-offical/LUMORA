@@ -183,7 +183,8 @@ export default function OrderConfirmation({ order }) {
         })
         .catch(() => {});
     };
-    const id = setInterval(sync, 45000);
+    sync();
+    const id = setInterval(sync, 15000);
     return () => { active = false; clearInterval(id); };
   }, [order.orderId, online]);
 
@@ -191,7 +192,7 @@ export default function OrderConfirmation({ order }) {
   const tone  = toneStyles[copy.tone]    || toneStyles.green;
 
   const paymentWhatsAppMessage =
-    online && order.customer
+    online && order.customer && order.orderId
       ? buildPaymentWhatsAppMessage({
           orderId: order.orderId,
           customer: order.customer,

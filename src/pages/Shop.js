@@ -13,7 +13,7 @@ const sortOptions = [
 ];
 
 const Shop = () => {
-  const { products, loading } = useProductsContext();
+  const { products, loading, loadError, reload } = useProductsContext();
   const [search, setSearch] = useState('');
   const [sortBy, setSortBy] = useState('featured');
   const [quickViewProduct, setQuickViewProduct] = useState(null);
@@ -54,8 +54,8 @@ const Shop = () => {
   }
 
   return (
-    <div className="pt-32 md:pt-36 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+    <div className="pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-20 w-full max-w-full overflow-x-clip" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
+      <div className="page-container">
         <ScrollReveal className="text-center mb-12">
           <span className="label-dark">Shop</span>
           <h1 className="heading-lg mt-4">Our Collection</h1>
@@ -87,11 +87,20 @@ const Shop = () => {
         </div>
 
         {filteredProducts.length === 0 ? (
-          <div className="text-center py-20">
-            <p className="text-lumora-muted">No products found matching your criteria.</p>
+          <div className="text-center py-20 space-y-4">
+            <p className="text-lumora-muted">
+              {products.length === 0 || loadError
+                ? 'Products could not load. Please check your connection and try again.'
+                : 'No products found matching your criteria.'}
+            </p>
+            {(products.length === 0 || loadError) && (
+              <button type="button" onClick={reload} className="btn-secondary">
+                Retry
+              </button>
+            )}
           </div>
         ) : (
-          <div className="grid sm:grid-cols-2 gap-8 max-w-4xl mx-auto w-full">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 sm:gap-8 w-full max-w-4xl mx-auto min-w-0">
             {filteredProducts.map((product, i) => (
               <div key={product.id} className="w-full">
                 <ProductCard

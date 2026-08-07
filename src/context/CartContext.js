@@ -107,19 +107,23 @@ const cartReducer = (state, action) => {
       };
     }
     case 'SYNC_STOCK': {
-      const stockMap = action.payload;
+      const stockMap = action.payload?.stock || action.payload;
+      const priceMap = action.payload?.prices;
       let notice = null;
       let changed = false;
       const items = state.items
         .map((item) => {
           const stock = stockMap[item.id];
-          if (stock === undefined) return item;
-          if (stock <= 0) {
+          const nextPrice = priceMap?.[item.id];
+          const priceChanged = nextPrice !== undefined && nextPrice !== item.price;
+          if (stock === undefined && !priceChanged) return item;
+          if (stock !== undefined && stock <= 0) {
             changed = true;
             notice = { id: item.id, message: `${item.title} is Sold Out`, type: 'error' };
             return null;
           }
-          if (item.quantity > stock || item.maxStock !== stock) {
+          let next = item;
+          if (stock !== undefined && (item.quantity > stock || item.maxStock !== stock)) {
             if (item.quantity > stock) {
               notice = {
                 id: item.id,
@@ -128,9 +132,13 @@ const cartReducer = (state, action) => {
               };
             }
             changed = true;
-            return { ...item, quantity: Math.min(item.quantity, stock), maxStock: stock };
+            next = { ...next, quantity: Math.min(item.quantity, stock), maxStock: stock };
           }
-          return item;
+          if (priceChanged) {
+            changed = true;
+            next = { ...next, price: nextPrice };
+          }
+          return next;
         })
         .filter(Boolean);
       if (!changed) return state;

@@ -99,25 +99,25 @@ const ProductDetail = () => {
   };
 
   return (
-    <div className="pt-28 pb-20" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
-      <div className="max-w-7xl mx-auto px-6 md:px-12">
+    <div className="pt-24 sm:pt-28 pb-16 sm:pb-20 w-full max-w-full overflow-x-clip" data-nav-bg-gradient="#14100D,#1C1612,#14100D">
+      <div className="page-container">
         <ScrollReveal>
-          <nav className="text-sm text-lumora-muted mb-8 text-center">
+          <nav className="text-xs sm:text-sm text-lumora-muted mb-6 sm:mb-8 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-1 text-center px-1">
             <SmartLink to="/" className="hover:text-lumora-gold transition-colors">Home</SmartLink>
-            <span className="mx-2">/</span>
+            <span className="text-lumora-muted/60">/</span>
             <SmartLink to="/shop" className="hover:text-lumora-gold transition-colors">Shop</SmartLink>
-            <span className="mx-2">/</span>
-            <span className="text-lumora-cream">{product.title}</span>
+            <span className="text-lumora-muted/60">/</span>
+            <span className="text-lumora-cream break-words">{product.title}</span>
           </nav>
         </ScrollReveal>
 
-        <div className="grid lg:grid-cols-2 gap-12 lg:gap-16 items-start max-w-5xl mx-auto">
-          <ScrollReveal direction="left">
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-start w-full min-w-0">
+          <ScrollReveal direction="up" className="w-full min-w-0">
             <ProductImageCarousel images={product.images} alt={product.title} intervalMs={5000} />
           </ScrollReveal>
 
-          <ScrollReveal direction="right">
-            <div className="card-dark p-8 md:p-10 text-center lg:text-left">
+          <ScrollReveal direction="up" className="w-full min-w-0">
+            <div className="card-dark p-5 sm:p-8 md:p-10 w-full min-w-0 text-center lg:text-left">
               <div className="flex items-center gap-1 mb-3 justify-center lg:justify-start">
                 {[...Array(5)].map((_, i) => (
                   <FaStar
@@ -130,13 +130,13 @@ const ProductDetail = () => {
                 </span>
               </div>
 
-              <h1 className="heading-lg">
+              <h1 className="heading-lg max-w-full">
                 <RevealText type="words">{product.title}</RevealText>
               </h1>
-              <ProductPrice product={product} size="lg" className="mt-4" showLabels />
+              <ProductPrice product={product} size="lg" className="mt-4 flex flex-col items-center lg:items-start" showLabels />
 
               {product.shortDescription && (
-                <p className="text-body-dark mt-4 text-sm">{product.shortDescription}</p>
+                <p className="text-body-dark mt-4 text-sm sm:text-base">{product.shortDescription}</p>
               )}
 
               <div className={`mt-4 inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm mx-auto lg:mx-0 ${stock.className}`}>
@@ -216,11 +216,11 @@ const ProductDetail = () => {
           </ScrollReveal>
         </div>
 
-        <ScrollReveal className="mt-16 w-full">
-          <div className="card-dark p-8 md:p-12 lg:p-14 w-full text-left space-y-10">
+        <ScrollReveal className="mt-12 sm:mt-16 w-full min-w-0">
+          <div className="card-dark p-5 sm:p-8 md:p-12 lg:p-14 w-full min-w-0 text-left space-y-8 sm:space-y-10">
             <section>
-              <h2 className="font-serif text-2xl md:text-3xl text-lumora-cream mb-4">About this product</h2>
-              <p className="text-body-dark text-base md:text-lg leading-relaxed">{product.description}</p>
+              <h2 className="font-serif text-xl sm:text-2xl md:text-3xl text-lumora-cream mb-4">About this product</h2>
+              <p className="text-body-dark text-sm sm:text-base md:text-lg leading-relaxed">{product.description}</p>
             </section>
 
             {product.size?.length > 0 && (
@@ -273,8 +273,8 @@ const ProductDetail = () => {
         </ScrollReveal>
 
         {relatedProducts.length > 0 && (
-          <ScrollReveal className="mt-20 w-full text-center md:text-left px-0 md:pl-20 lg:pl-28">
-            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-10 items-center">
+          <ScrollReveal className="mt-16 sm:mt-20 w-full min-w-0 text-center md:text-left">
+            <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-4 mb-8 sm:mb-10 items-center">
               <div className="text-center md:text-left">
                 <span className="label-dark">Discover more</span>
                 <h2 className="heading-md mt-2">You may also like</h2>
@@ -283,7 +283,7 @@ const ProductDetail = () => {
                 View all
               </SmartLink>
             </div>
-            <div className="grid sm:grid-cols-2 gap-6 max-w-md mx-auto md:mx-0">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 w-full max-w-md sm:max-w-none mx-auto md:mx-0">
               {relatedProducts.map((p, i) => (
                 <ProductCard key={p.id} product={p} index={i} dark />
               ))}
