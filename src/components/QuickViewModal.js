@@ -7,10 +7,11 @@ import ProductPrice from './ProductPrice';
 
 const QuickViewModal = ({ product, isOpen, onClose }) => {
   const { addToCart, isSoldOut, getStock } = useCartStock();
-  const soldOut = isSoldOut(product);
-  const stock = getStock(product.id);
 
   if (!product) return null;
+
+  const soldOut = isSoldOut(product);
+  const stock = getStock(product.id);
 
   return (
     <AnimatePresence>
