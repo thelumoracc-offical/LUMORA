@@ -42,7 +42,7 @@ const ProductDetail = () => {
   const product = getProductBySlug(slug);
   const productId = product?.id;
   const navigate = useNavigate();
-  const { addToCart, toggleWishlist, isWishlisted, notice, isSoldOut, getStock } = useCartStock();
+  const { addToCart, toggleWishlist, isWishlisted, notice, getStock } = useCartStock();
   const liveStock = product ? getStock(product.id) : 0;
   const [quantity, setQuantity] = useState(1);
   const [stockHint, setStockHint] = useState('');
